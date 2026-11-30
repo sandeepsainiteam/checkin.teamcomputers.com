@@ -63,7 +63,7 @@ export default function Home() {
     <section className="band home">
       <div className="hello">
         <h1>{first ? `Hello, ${first}` : 'Welcome'}</h1>
-        <p className="sub">{event ? <>Working on <b>{event.name}</b></> : 'Create your first event to get started.'}</p>
+        <p className="sub tool-name">Delegate Boarding <span>· Event check-in</span></p>
       </div>
 
       <h2 className="sec">Quick Access</h2>
