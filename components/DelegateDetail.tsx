@@ -6,6 +6,7 @@ import { REJECT_REASONS, STATUS_LABEL, type Delegate, type MessageRow, type Reje
 import { useData } from './Data';
 import { LEVELS, autoLevel } from '@/lib/level';
 import { useCheckIn } from './checkin';
+import { WaSendButton } from './WaQueue';
 import { api, Dialog, InChip, JobChip, RegChip, WalkChip } from './ui';
 
 export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: () => void }) {
@@ -71,7 +72,8 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
       <ul className="log">
         {msgs.length ? msgs.map((m) => (
           <li key={m.id}><time>{dayClock(m.created_at, tz)}</time><div><b>{m.kind.replace('_', ' ')}</b> · {m.channel} → {m.recipient}
-            <div className="small">{m.status === 'sent' ? 'Sent' : m.status === 'logged' ? 'Logged (provider not configured)' : `Failed: ${m.error}`}</div></div></li>
+            <div className="small">{m.status === 'sent' ? 'Sent' : m.status === 'logged' ? (m.channel === 'whatsapp' ? 'Ready to send from your WhatsApp' : 'Not sent: email not set up yet') : `Failed: ${m.error}`}</div>
+            {m.status === 'logged' && m.channel === 'whatsapp' && <div style={{ marginTop: 6 }}><WaSendButton m={m} onSent={() => setMsgs((l) => l.map((x) => x.id === m.id ? { ...x, status: 'sent' } : x))} /></div>}</div></li>
         )) : <li className="small">No messages yet.</li>}
       </ul>
     </Dialog>

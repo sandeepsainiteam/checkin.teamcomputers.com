@@ -1,8 +1,8 @@
 # Delegate Boarding
 
-Event check-in app for Team Computers. It's an installable app (PWA) for organizer phones, plus a laptop portal and a self-service kiosk, all at one address.
+Event check-in app for Team Computers. It's an installable app (PWA) for organizer phones, plus a laptop portal, all at one address.
 
-**What it does:** invitations by email (Mailchimp) and WhatsApp Business → personal registration links → approval by Shubham or Sandeep → QR pass with Add to Calendar → reminders → QR check-in by phone camera or USB scanner → automatic 2 × 1.5 inch badge printing → live dashboard and walk-ins.
+**What it does:** invitations by email (Gmail) and WhatsApp → personal registration links → approval by Shubham or Sandeep → QR pass with Add to Calendar → reminders → QR check-in by phone camera or USB scanner → automatic 2 × 1.5 inch badge printing → live dashboard and walk-ins.
 
 **Built with:** Next.js 15, Supabase (Postgres, sign-in, live updates, file storage), and Vercel (hosting and the reminder schedule). A small Node print agent runs on each check-in desk laptop.
 
@@ -15,8 +15,8 @@ Event check-in app for Team Computers. It's an installable app (PWA) for organiz
 | Supabase | Database, sign-in, live dashboard | Create a project in the **Mumbai (ap-south-1)** region |
 | Vercel | Hosts the app, runs scheduled reminders | Use the **Pro** plan to send reminders every 15 minutes (Hobby runs crons once a day) |
 | GitHub | Holds this code | A private repo |
-| Mailchimp Transactional (Mandrill) | Invitation, confirmation and reminder emails | Verify `teamcomputers.com` as a sending domain (IT adds DNS records) |
-| Meta WhatsApp Business (Cloud API) | WhatsApp messages | Directly, or through a provider such as Gupshup, Interakt or Twilio |
+| Google Workspace mailbox | Invitation, confirmation and reminder emails | e.g. events@teamcomputers.com with an app password (section 5a). Mailchimp Transactional also works. |
+| Meta WhatsApp Business (Cloud API), optional | Fully automatic WhatsApp | Without it, organizers send each WhatsApp from their own phone with one tap (section 5b) |
 | Google Cloud (IT) | Organizers sign in with their Team Computers Google accounts | An OAuth client for Supabase's Google provider |
 | Google Cloud (IT) | Live Google Sheet of delegates | A service account with the Sheets API enabled (section 8) |
 
@@ -55,7 +55,18 @@ Until the Mailchimp and WhatsApp keys are set, messages are **logged, not sent**
 3. Deploy. Then add the domain `checkin.teamcomputers.com` under **Domains**; IT adds the CNAME record.
 4. Scheduled reminders run from `vercel.json` every 15 minutes. Each reminder is sent once, at its scheduled time in the event's time zone.
 
-## 5. WhatsApp templates (submit for Meta approval)
+## 5a. Email through Gmail
+
+1. Pick the mailbox that sends, for example `events@teamcomputers.com` (a normal Google Workspace user or a shared mailbox with a licence).
+2. Sign in as that mailbox, turn on **2-Step Verification**, then open **myaccount.google.com/apppasswords**, create an app password named "Delegate Boarding" and copy the 16 characters. If the page is missing, the Workspace admin must allow app passwords (Admin console → Security → Less secure apps & app passwords, or allow 2-Step Verification).
+3. In Vercel add `GMAIL_USER` (the mailbox) and `GMAIL_APP_PASSWORD` (the 16 characters), then redeploy.
+4. Google Workspace sends up to about 2,000 emails a day per mailbox. Replies from delegates arrive in that mailbox.
+
+## 5b. WhatsApp without the Business API (tap-to-send)
+
+When `WHATSAPP_TOKEN` is empty, every WhatsApp message (invitation, QR pass, reminders) waits in a **WhatsApp to send** list on Invitations, Approvals and Reminders, and on each delegate. **Send on WhatsApp** opens WhatsApp (phone app or WhatsApp Web) with the message typed in; the organizer presses send and the item is ticked off. Nothing is automated in WhatsApp itself, so the number is never at risk of a ban.
+
+## 5c. WhatsApp Business API templates (optional, submit for Meta approval)
 
 | Template name (env var) | Category | Body variables, in order | Header |
 | --- | --- | --- | --- |

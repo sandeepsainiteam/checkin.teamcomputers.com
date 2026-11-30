@@ -140,3 +140,10 @@ export function eventPhase(e: Pick<EventRow, 'event_date' | 'tz'>): 'running' | 
   const t = todayIn(e.tz);
   return e.event_date === t ? 'running' : e.event_date > t ? 'upcoming' : 'completed';
 }
+
+/** wa.me link that opens WhatsApp (phone app or WhatsApp Web) with the message typed in. Indian 10-digit numbers get +91. */
+export function waLink(phone: string, text: string) {
+  let n = phone.replace(/[^\d]/g, '').replace(/^0+/, '');
+  if (n.length === 10) n = `91${n}`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}
