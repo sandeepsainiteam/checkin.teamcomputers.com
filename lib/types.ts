@@ -60,7 +60,7 @@ export interface EventRow {
 }
 
 /** Which Form column (header text) feeds each delegate field. */
-export type FormMap = Partial<Record<'timestamp' | 'name' | 'email' | 'phone' | 'company' | 'designation', string>>;
+export type FormMap = Partial<Record<'timestamp' | 'name' | 'email' | 'phone' | 'company' | 'designation' | 'approval', string>>;
 
 export interface Desk {
   id: string;

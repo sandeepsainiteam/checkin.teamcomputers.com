@@ -19,7 +19,8 @@ Node print agent on desk laptops (`print-agent/`) sending ZPL to Zebra printers.
   `components/ui.tsx` (`Badge`, screen/browser print) and `lib/zpl.ts` (Zebra). Run `npm run test:zpl` after edits.
 - Messages are logged (not sent) when provider keys are missing — keep that fallback.
 - Google Form import (`lib/forms.ts`): one delegate per email per event, latest response wins while pending,
-  decided delegates are never changed; re-running an import must change nothing (`source_ref`).
+  decided delegates are never changed; re-running an import must change nothing (`source_ref`). Sheets without an email column match by name + company;
+  after a decision `writeDecision()` writes Yes / No to the sheet's approval column when there is one.
 - Mobile first: phones get the bottom tab bar (`.nav-bottom`), laptops the top tabs. Check new screens at 390px wide.
 
 ## Making changes

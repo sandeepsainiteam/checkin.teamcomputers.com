@@ -150,6 +150,8 @@ Each event can take its registrations from its own Google Form. New responses ap
 * **Invited people:** if someone you invited fills in the Form instead of using their personal link, they're matched by email and move to Pending.
 * **Checking:** the app checks each Form every minute from now until two days after the event. **Import now** checks immediately.
 
+**Agency trackers work too.** Any Google Sheet with a header row can be linked the same way, for example an agency's registration progress tracker. If it has no email column, people are matched by name + company. If it has an **"Approval by Team Computers"** column, the app writes **Yes** or **No** into that person's row as soon as an approver decides, so the agency sees decisions live. Share the sheet with the service account as an **Editor** for this.
+
 ## 10. End-to-end test
 
 Do this twice, once with a phone camera and once with the USB scanner:

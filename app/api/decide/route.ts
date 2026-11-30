@@ -1,5 +1,6 @@
 import { json, fail, loadEvent, requireStaff, route } from '@/lib/api';
 import { sendConfirmation } from '@/lib/messaging';
+import { writeDecision } from '@/lib/forms';
 import { supabaseServer } from '@/lib/supabase/server';
 import { REJECT_REASONS, type Delegate } from '@/lib/types';
 
@@ -15,5 +16,6 @@ export const POST = route(async (req: Request) => {
   const d = data as Delegate;
   let messages = 0;
   if (approve) messages = (await sendConfirmation(await loadEvent(d.event_id), d)).length;
+  await writeDecision(d.event_id, d, !!approve);
   return json({ delegate: d, messages });
 });

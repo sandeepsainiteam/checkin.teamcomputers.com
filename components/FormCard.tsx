@@ -7,8 +7,8 @@ import { dayClock } from '@/lib/format';
 import type { FormMap } from '@/lib/types';
 
 const FIELDS: [keyof FormMap, string, boolean][] = [
-  ['name', 'Full name', true], ['email', 'Email', true], ['phone', 'Mobile', false],
-  ['company', 'Company', false], ['designation', 'Designation', false], ['timestamp', 'Timestamp', false],
+  ['name', 'Full name', true], ['email', 'Email', false], ['phone', 'Mobile', false],
+  ['company', 'Company', false], ['designation', 'Designation', false], ['timestamp', 'Timestamp', false], ['approval', 'Approval by Team Computers (Yes / No written back)', false],
 ];
 
 /** Link this event's Google Form (through its response spreadsheet) and choose which question feeds which field. */
