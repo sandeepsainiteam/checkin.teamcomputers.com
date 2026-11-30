@@ -104,7 +104,7 @@ export default function Home() {
                   <span className={`phase ph-${tab}`}>{tab === 'running' ? 'Live now' : tab === 'upcoming' ? 'Upcoming' : 'Completed'}</span>
                 </div>
                 <div className="small">{longDate(e.event_date)} · {eventWhen(e)}</div>
-                <div className="small">{e.venue || 'Venue to be set'}</div>
+                <div className="small">{e.venue || 'City to be set'}</div>
                 <div className="ev-stats">
                   <span><b>{c.approved}</b> approved</span>
                   <span><b>{c.inside}</b> checked in</span>

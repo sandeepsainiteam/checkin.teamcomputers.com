@@ -238,3 +238,4 @@ dialog .dh h2{margin:0}dialog .db{padding:16px 18px}
 .dl-des{font-size:14px;margin-top:1px}
 .dl-meta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:8px}.dl-ph{font-size:13px;color:var(--sl);margin-right:4px;white-space:nowrap}
 @media(max-width:600px){.dtable{display:none}.dlist{display:block}}
+.evform{max-width:640px}

@@ -29,7 +29,7 @@ export default async function Pass({ params }: { params: Promise<{ token: string
           <dl className="kv">
             <dt>Date</dt><dd>{longDate(e.event_date)}</dd>
             <dt>Time</dt><dd>{eventWhen(e)}</dd>
-            <dt>Venue</dt><dd>{e.venue}</dd>
+            <dt>City</dt><dd>{e.venue}</dd>
           </dl>
           <div className="row">
             <a className="btn" href={googleCalendar(e)} target="_blank" rel="noopener">Add to Google Calendar</a>

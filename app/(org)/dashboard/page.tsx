@@ -21,7 +21,7 @@ export default function Dashboard() {
   return (
     <section className="band">
       <h1>Live attendance</h1>
-      <p className="sub">{event.name} · {longDate(event.event_date)}, {eventWhen(event)} · {event.venue || 'Venue to be set'}</p>
+      <p className="sub">{event.name} · {longDate(event.event_date)}, {eventWhen(event)} · {event.venue || 'City to be set'}</p>
       <div className="kpis">
         <div className="kpi"><b>{approved.length}</b><span>Approved</span></div>
         <div className="kpi key"><b>{inside.length}</b><span>Checked In</span></div>

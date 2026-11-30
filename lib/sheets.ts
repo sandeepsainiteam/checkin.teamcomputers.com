@@ -92,7 +92,7 @@ export function buildRows(e: EventRow, dels: Delegate[], desks: Desk[], jobs: Pr
   const approved = dels.filter((d) => d.status === 'approved');
   const inside = approved.filter((d) => d.checked_in_at).length;
   const summary = [
-    ['Event', e.name], ['Date', e.event_date], ['Venue', e.venue],
+    ['Event', e.name], ['Date', e.event_date], ['City', e.venue],
     ['Approved', approved.length], ['Checked In', inside], ['Yet to Check In', approved.length - inside],
     ['Pending Approval', dels.filter((d) => d.status === 'pending').length], ['Rejected', dels.filter((d) => d.status === 'rejected').length],
     ['Invited, not registered', dels.filter((d) => d.status === 'invited').length], ['Walk-ins', dels.filter((d) => d.source === 'walkin').length],

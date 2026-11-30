@@ -111,7 +111,7 @@ export async function sendConfirmation(e: EventRow, d: Delegate) {
   if (d.email) {
     const text = `Dear ${d.name},\n\nYour place at ${e.name} is confirmed.\n\nDate: ${when}\nVenue: ${e.venue}\n\nShow the QR code below at the check-in desk; your badge prints automatically.\nYour pass online: ${passLink(d)}\n\nAdd to calendar: ${googleCalendar(e)}\n\nSee you there,\nTeam Computers Events`;
     const html = `<p>Dear ${esc(d.name)},</p><p>Your place at <b>${esc(e.name)}</b> is confirmed.</p>
-<table style="font-size:15px"><tr><td style="color:#666;padding-right:12px">Date</td><td><b>${esc(when)}</b></td></tr><tr><td style="color:#666">Venue</td><td><b>${esc(e.venue)}</b></td></tr></table>
+<table style="font-size:15px"><tr><td style="color:#666;padding-right:12px">Date</td><td><b>${esc(when)}</b></td></tr><tr><td style="color:#666">City</td><td><b>${esc(e.venue)}</b></td></tr></table>
 <p style="text-align:center"><img src="cid:qr" alt="Your QR pass" width="240" height="240"><br><code>${esc(d.qr)}</code></p>
 <p>Show this QR code at the check-in desk; your badge prints automatically. <a href="${passLink(d)}">Open your pass</a>.</p>
 <p><a href="${googleCalendar(e)}">Add to Google Calendar</a> · <a href="${outlookCalendar(e)}">Outlook</a> · <a href="${icsLink(d)}">Apple / other (.ics)</a></p>`;
