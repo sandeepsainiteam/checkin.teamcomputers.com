@@ -1,0 +1,21 @@
+{
+  "name": "Delegate Boarding",
+  "short_name": "Boarding",
+  "description": "Team Computers event check-in",
+  "start_url": "/scan",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scan", "url": "/scan" },
+    { "name": "Dashboard", "url": "/" },
+    { "name": "Approvals", "url": "/approvals" }
+  ]
+}
