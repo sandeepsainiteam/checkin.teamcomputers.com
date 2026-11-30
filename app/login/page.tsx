@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { Logo } from '@/components/Brand';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -20,7 +21,7 @@ export default function Login() {
   return (
     <main className="login">
       <div className="login-card">
-        <div className="brand"><i />Delegate Boarding</div>
+        <Logo height={34} /><div className="small" style={{ margin: "6px 0 18px", fontWeight: 600 }}>Delegate Boarding</div>
         <h1>Organizer sign-in</h1>
         <p className="sub">For Team Computers event staff.</p>
         <button className="wide" onClick={microsoft}>Sign in with Microsoft</button>

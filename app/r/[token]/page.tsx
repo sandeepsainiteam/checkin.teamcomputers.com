@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { Logo } from '@/components/Brand';
 import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { eventWhen, longDate } from '@/lib/format';
@@ -48,7 +49,7 @@ export default async function Register({ params }: { params: Promise<{ token: st
   return (
     <main className="public">
       <div className="public-card">
-        <div className="brand"><i />Team Computers</div>
+        <Logo height={30} />
         <h1>{e.name}</h1>
         <p className="sub">{longDate(e.event_date)} · {eventWhen(e)}<br />{e.venue}</p>
         {d.status === 'invited' ? (
