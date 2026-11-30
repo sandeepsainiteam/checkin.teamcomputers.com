@@ -62,6 +62,15 @@ Until the Mailchimp and WhatsApp keys are set, messages are **logged, not sent**
 3. In Vercel add `GMAIL_USER` (the mailbox) and `GMAIL_APP_PASSWORD` (the 16 characters), then redeploy.
 4. Google Workspace sends up to about 2,000 emails a day per mailbox. Replies from delegates arrive in that mailbox.
 
+## 5a2. Invitations as a Mailchimp campaign
+
+1. In Mailchimp: **Profile → Extras → API keys → Create a key** (it ends in `-us21` or similar). **Audience → Settings → Audience name and defaults** shows the **Audience ID**.
+2. In Vercel add `MAILCHIMP_API_KEY` and `MAILCHIMP_AUDIENCE_ID`, then redeploy.
+3. In the app: **Invitations → Mailchimp → Add invitees to Mailchimp.** Every invitee (not yet registered, with an email) is added or updated in the audience with their personal registration link and tagged with the event name. The merge fields REGLINK, COMPANY, EVENT, EVDATE and EVCITY are created automatically.
+4. In Mailchimp, create a campaign to that tag with a button linking to `*|REGLINK|*`. Run step 3 again any time to add newcomers; it never duplicates anyone.
+
+Only add people who have agreed to hear from Team Computers; Mailchimp marks them as subscribed.
+
 ## 5b. WhatsApp without the Business API (tap-to-send)
 
 When `WHATSAPP_TOKEN` is empty, every WhatsApp message (invitation, QR pass, reminders) waits in a **WhatsApp to send** list on Invitations, Approvals and Reminders, and on each delegate. **Send on WhatsApp** opens WhatsApp (phone app or WhatsApp Web) with the message typed in; the organizer presses send and the item is ticked off. Nothing is automated in WhatsApp itself, so the number is never at risk of a ban.

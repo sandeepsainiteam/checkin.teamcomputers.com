@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useData } from '@/components/Data';
 import { api, RegChip } from '@/components/ui';
 import { WaQueue } from '@/components/WaQueue';
+import { MailchimpCard } from '@/components/MailchimpCard';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { fill, registerLink, tplOf } from '@/lib/format';
 import type { Templates } from '@/lib/types';
@@ -55,6 +56,7 @@ export default function Invite() {
       <h1>Invitations</h1>
       <p className="sub">Write once, preview per channel, send personal registration links. Placeholders: {'{{name}} {{company}} {{event}} {{date}} {{time}} {{venue}} {{link}}'}</p>
       <WaQueue />
+      <MailchimpCard waiting={invitees.filter((d) => d.status === 'invited' && d.email).length} />
       <div className="grid2">
         <div>
           <div className="row" style={{ marginBottom: 8 }}>
