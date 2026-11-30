@@ -5,7 +5,7 @@ approval → QR pass → reminders → QR check-in (phone camera or USB scanner)
 walk-ins, Google Sheet export. Installable web app (PWA) for organizer phones + laptop portal + self-service kiosk.
 
 ## Stack
-Next.js 15 (App Router) · Supabase (Postgres, auth via Microsoft/Azure, realtime, storage) · Vercel (hosting + crons) ·
+Next.js 15 (App Router) · Supabase (Postgres, auth via Google + emailed 6-digit code, realtime, storage) · Vercel (hosting + crons) ·
 Node print agent on desk laptops (`print-agent/`) sending ZPL to Zebra printers.
 
 ## Rules that must not break

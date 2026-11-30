@@ -17,13 +17,14 @@ Event check-in app for Team Computers. It's an installable app (PWA) for organiz
 | GitHub | Holds this code | A private repo |
 | Mailchimp Transactional (Mandrill) | Invitation, confirmation and reminder emails | Verify `teamcomputers.com` as a sending domain (IT adds DNS records) |
 | Meta WhatsApp Business (Cloud API) | WhatsApp messages | Directly, or through a provider such as Gupshup, Interakt or Twilio |
-| Microsoft Entra ID (IT) | Organizers sign in with Team Computers accounts | An app registration for Supabase's Azure provider |
+| Google Cloud (IT) | Organizers sign in with their Team Computers Google accounts | An OAuth client for Supabase's Google provider |
 | Google Cloud (IT) | Live Google Sheet of delegates | A service account with the Sheets API enabled (section 8) |
 
 ## 2. Database
 
 1. In Supabase, open **SQL Editor**. Run `supabase/migrations/001_init.sql`, then `supabase/seed_roles.sql`.
-2. **Authentication → Providers → Azure:** paste the client ID, secret and tenant URL from IT. Add the redirect URL Supabase shows to the Entra app registration.
+2. **Sign-in with Google:** in Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application). Add the callback URL that Supabase shows under **Authentication → Providers → Google** as an Authorized redirect URI. Paste the client ID and secret into that Supabase page and enable it. Set the OAuth consent screen to **Internal** so only teamcomputers.com accounts can use it.
+   **Sign-in with an emailed code (backup):** Supabase → Authentication → **Email Templates → Magic Link**: make the message show the code, e.g. `Your Delegate Boarding sign-in code is {{ .Token }}`.
 3. **Authentication → URL configuration:** set the Site URL to `https://checkin.teamcomputers.com` and add `https://checkin.teamcomputers.com/auth/callback` to the redirect URLs.
 
 **Roles** live in the `staff` table, and the database enforces them:
