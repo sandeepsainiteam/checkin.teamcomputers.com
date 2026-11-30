@@ -16,7 +16,6 @@ const MENU: { href: string; label: string; icon: IconName }[] = [
   { href: '/invite', label: 'Invitations', icon: 'invite' },
   { href: '/reminders', label: 'Reminders', icon: 'remind' },
   { href: '/desks', label: 'Badges & Printers', icon: 'printer' },
-  { href: '/event', label: 'Event Setup', icon: 'event' },
   { href: '/kiosk', label: 'Self-service Kiosk', icon: 'kiosk' },
 ];
 

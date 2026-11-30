@@ -51,7 +51,6 @@ export default function Home() {
     { label: 'Reminders', icon: 'remind', href: '/reminders' },
     { label: 'Walk-in', icon: 'walkin', action: 'walkin', staff: true },
     { label: 'Badges & Printers', icon: 'printer', href: '/desks' },
-    { label: 'Event Setup', icon: 'event', href: '/event' },
     { label: 'Self-service Kiosk', icon: 'kiosk', href: '/kiosk', staff: true },
     { label: 'Google Sheet', icon: 'sheet', href: '/event#sheet' },
     { label: 'New Event', icon: 'calendar', href: '/event?new=1' },
