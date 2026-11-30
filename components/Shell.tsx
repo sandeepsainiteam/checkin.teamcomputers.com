@@ -16,7 +16,6 @@ const MENU: { href: string; label: string; icon: IconName }[] = [
   { href: '/invite', label: 'Invitations', icon: 'invite' },
   { href: '/reminders', label: 'Reminders', icon: 'remind' },
   { href: '/desks', label: 'Badges & Printers', icon: 'printer' },
-  { href: '/kiosk', label: 'Self-service Kiosk', icon: 'kiosk' },
 ];
 
 const Svg = ({ d, size = 24 }: { d: string; size?: number }) => (

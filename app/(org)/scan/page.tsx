@@ -49,7 +49,7 @@ export default function Scan() {
             {mode === 'camera'
               ? <CameraScanner onCode={(c) => scan(c, 'camera')} />
               : <div className="card"><p style={{ marginTop: 0 }}>Scan the QR with the USB scanner — it types the code and presses Enter.</p><UsbScanner onCode={(c) => scan(c, 'usb')} />
-                  <div className="row" style={{ marginTop: 10 }}><Link className="btn ghost sm" href="/kiosk">Open self-service kiosk</Link></div></div>}
+                  </div>}
           </div>
           <div className="sticky-result"><ResultCard r={res} onReprint={(d) => queueBadge(d, 'reprint')} /></div>
 
