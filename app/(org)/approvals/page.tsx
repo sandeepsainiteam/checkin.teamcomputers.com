@@ -29,8 +29,9 @@ export default function Approvals() {
           <h2>Pending Approval ({pending.length})</h2>
           {pending.length ? pending.map((d) => (
             <div key={d.id} className="card" style={{ marginBottom: 10 }}>
+              <div className="dl-co">{d.company}</div>
               <b style={{ fontSize: 17 }}>{d.name}</b>
-              <div>{d.designation ? `${d.designation}, ` : ''}{d.company}</div>
+              <div>{d.designation}</div>
               <div className="small">{d.email} · {d.phone} · registered {dayClock(d.registered_at, event.tz)}</div>
               {rejectId === d.id ? <div style={{ marginTop: 12 }}><RejectForm d={d} onDone={() => setRejectId(null)} /></div> : (
                 <div className="row" style={{ marginTop: 12 }}>

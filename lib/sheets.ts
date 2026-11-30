@@ -2,6 +2,7 @@ import 'server-only';
 import crypto from 'node:crypto';
 import { supabaseAdmin } from './supabase/server';
 import { STATUS_LABEL, type Delegate, type Desk, type EventRow, type PrintJob } from './types';
+import { levelOf } from './level';
 
 /**
  * Keeps a Google Sheet in step with an event's delegates.
@@ -68,24 +69,23 @@ function when(ts: string | null, tz: string) {
 }
 
 const METHOD: Record<string, string> = { camera: 'Phone camera', usb: 'USB scanner', lookup: 'Manual lookup', 'walk-in': 'Walk-in desk' };
-const HEADER = ['Name', 'Company', 'Designation', 'Email', 'Mobile', 'Registration status', 'Source', 'Invited at', 'Registered at',
-  'Decision by', 'Decision at', 'Rejection reason', 'Reason details', 'QR code', 'Checked in', 'Checked in at', 'Check-in method', 'Desk',
+const HEADER = ['Name', 'Company', 'Designation', 'Level', 'Email', 'Mobile', 'Registration status', 'Source', 'Invited at', 'Registered at',
+  'Decision by', 'Decision at', 'Rejection reason', 'Reason details', 'QR code', 'Checked in', 'Checked in at', 'Check-in method',
   'Checked in by', 'Badges printed', 'Last print'];
 
 // A leading = + - @ would make Sheets treat a delegate's text as a formula.
 const safe = (s: string | null | undefined) => (s && /^[=+\-@]/.test(s) ? `'${s}` : s || '');
 
 export function buildRows(e: EventRow, dels: Delegate[], desks: Desk[], jobs: PrintJob[]) {
-  const deskName = (id: string | null) => desks.find((d) => d.id === id)?.name || '';
   const sorted = [...dels].sort((a, b) => a.name.localeCompare(b.name));
   const rows = sorted.map((d) => {
     const mine = jobs.filter((j) => j.delegate_id === d.id);
     const last = mine.sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
     return [
-      safe(d.name), safe(d.company), safe(d.designation), safe(d.email), safe(d.phone), STATUS_LABEL[d.status], d.source === 'walkin' ? 'Walk-in' : 'Invited',
+      safe(d.name), safe(d.company), safe(d.designation), levelOf(d), safe(d.email), safe(d.phone), STATUS_LABEL[d.status], d.source === 'walkin' ? 'Walk-in' : d.source === 'form' ? 'Google Form' : 'Invited',
       when(d.invited_at, e.tz), when(d.registered_at, e.tz), d.decided_by || '', when(d.decided_at, e.tz), d.reason || '', safe(d.reason_note),
       d.qr || '', d.checked_in_at ? 'Yes' : d.status === 'approved' ? 'No' : '', when(d.checked_in_at, e.tz), METHOD[d.check_in_method || ''] || d.check_in_method || '',
-      deskName(d.desk_id), d.checked_in_by || '', mine.filter((j) => j.status === 'done').length,
+      d.checked_in_by || '', mine.filter((j) => j.status === 'done').length,
       last ? ({ done: 'Printed', failed: `Failed: ${last.error || ''}`, queued: 'Queued', printing: 'Printing' } as const)[last.status] : '',
     ];
   });
@@ -96,6 +96,7 @@ export function buildRows(e: EventRow, dels: Delegate[], desks: Desk[], jobs: Pr
     ['Approved', approved.length], ['Checked In', inside], ['Yet to Check In', approved.length - inside],
     ['Pending Approval', dels.filter((d) => d.status === 'pending').length], ['Rejected', dels.filter((d) => d.status === 'rejected').length],
     ['Invited, not registered', dels.filter((d) => d.status === 'invited').length], ['Walk-ins', dels.filter((d) => d.source === 'walkin').length],
+    ...(['CXO', 'Head', 'Manager', 'Executive'] as const).map((l) => [`Approved — ${l}`, approved.filter((d) => levelOf(d) === l).length]),
     ['Last updated', when(new Date().toISOString(), e.tz) + ` (${e.tz})`],
   ];
   return { header: HEADER, rows, summary };
@@ -108,14 +109,14 @@ async function ensureTabs(sheetId: string, names: string[]) {
   if (missing.length) {
     const r = await g(`${sheetId}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests: missing.map((title) => ({ addSheet: { properties: { title, gridProperties: { frozenRowCount: 1 } } } })) }) });
     r.replies.forEach((x: { addSheet: { properties: { title: string; sheetId: number } } }) => have.set(x.addSheet.properties.title, x.addSheet.properties.sheetId));
-    // Shaded bold header on new tabs; date-time columns (H, I, K, P) on the Delegates tab.
+    // Shaded bold header on new tabs; date-time columns (I, J, L, Q) on the Delegates tab.
     const dateCol = (id: number, c: number) => ({ repeatCell: { range: { sheetId: id, startRowIndex: 1, startColumnIndex: c, endColumnIndex: c + 1 },
       cell: { userEnteredFormat: { numberFormat: { type: 'DATE_TIME', pattern: 'yyyy-mm-dd hh:mm' } } }, fields: 'userEnteredFormat.numberFormat' } });
     await g(`${sheetId}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests: missing.flatMap((t) => [
       { repeatCell: { range: { sheetId: have.get(t), startRowIndex: 0, endRowIndex: 1 },
         cell: { userEnteredFormat: { textFormat: { bold: true }, backgroundColorStyle: { rgbColor: { red: 0.95, green: 0.95, blue: 0.95 } } } },
         fields: 'userEnteredFormat.textFormat.bold,userEnteredFormat.backgroundColorStyle' } },
-      ...(t === names[0] ? [7, 8, 10, 15].map((c) => dateCol(have.get(t)!, c)) : []),
+      ...(t === names[0] ? [8, 9, 11, 16].map((c) => dateCol(have.get(t)!, c)) : []),
     ]) }) });
   }
 }

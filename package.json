@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:zpl": "node --experimental-strip-types scripts/test-zpl.ts"
+    "test:zpl": "node --experimental-strip-types scripts/test-zpl.ts",
+    "test:level": "node --experimental-strip-types scripts/test-level.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

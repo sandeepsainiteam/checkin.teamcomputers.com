@@ -34,7 +34,7 @@ export default function Dashboard() {
           <h2>Latest arrivals</h2>
           <ol className="feed">
             {feed.length ? feed.map((d) => (
-              <li key={d.id}><time>{clock(d.checked_in_at, event.tz)}</time><div><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.company} · {label[d.check_in_method || ''] || d.check_in_method}</div></div></li>
+              <li key={d.id}><time>{clock(d.checked_in_at, event.tz)}</time><div><div className="dl-co">{d.company}</div><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.designation ? `${d.designation} · ` : ''}{label[d.check_in_method || ''] || d.check_in_method}</div></div></li>
             )) : <li className="small">No one has checked in yet.</li>}
           </ol>
         </div>

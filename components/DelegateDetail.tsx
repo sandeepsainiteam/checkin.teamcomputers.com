@@ -4,6 +4,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { dayClock, nameOf, registerLink, passLink } from '@/lib/format';
 import { REJECT_REASONS, STATUS_LABEL, type Delegate, type MessageRow, type RejectReason } from '@/lib/types';
 import { useData } from './Data';
+import { LEVELS, autoLevel } from '@/lib/level';
 import { useCheckIn } from './checkin';
 import { api, Dialog, InChip, JobChip, RegChip, WalkChip } from './ui';
 
@@ -30,6 +31,17 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
       <dl className="kv">
         <dt>Company</dt><dd>{d.company || '—'}</dd>
         <dt>Designation</dt><dd>{d.designation || '—'}</dd>
+        <dt>Level</dt><dd>
+          <select value={d.level_override || ''} style={{ minHeight: 36, padding: '4px 8px', width: 'auto' }}
+            onChange={async (e) => {
+              const v = e.target.value || null;
+              const { error } = await supabaseBrowser().from('delegates').update({ level_override: v }).eq('id', d.id);
+              toast(error ? error.message : v ? `Level set to ${v}` : 'Level back to automatic');
+            }}>
+            <option value="">Automatic: {autoLevel(d.designation) || 'Not given'}</option>
+            {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </dd>
         <dt>Email</dt><dd>{d.email || '—'}</dd>
         <dt>Mobile</dt><dd>{d.phone || '—'}</dd>
         {d.decided_by && <><dt>Decision</dt><dd>{STATUS_LABEL[d.status]} by {nameOf(d.decided_by)}<div className="small">{dayClock(d.decided_at, tz)} · {d.decided_by}</div></dd></>}

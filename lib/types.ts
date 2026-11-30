@@ -96,6 +96,7 @@ export interface Delegate {
   checked_in_by: string | null;
   check_in_method: string | null;
   desk_id: string | null;
+  level_override?: string | null;
   created_at: string;
 }
 

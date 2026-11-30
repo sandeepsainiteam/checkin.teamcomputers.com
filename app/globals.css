@@ -225,3 +225,16 @@ dialog .dh h2{margin:0}dialog .db{padding:16px 18px}
 .home .hello{margin-bottom:4px}
 .google{background:#fff;color:#14284b;border-color:#d5dbe6;box-shadow:0 1px 2px rgba(20,40,75,.08)}
 .c-form{color:#7c3aed}
+.pills button{flex:none}
+.lv{display:inline-block;font-size:12.5px;font-weight:800;border-radius:8px;padding:2px 9px;white-space:nowrap}
+.lv-CXO{background:#ede9fe;color:#6d28d9}.lv-Head{background:#dbeafe;color:#1d4ed8}.lv-Manager{background:#dcfce7;color:#15803d}.lv-Executive{background:#fef3c7;color:#92400e}.lv-Notgiven{background:#eef0f4;color:#5d6b82}
+.dtable{min-width:860px}
+@media(max-width:600px){.dtable{min-width:0}}
+.dlist{display:none;list-style:none;margin:0;padding:0}
+.dlist li{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.dl-co{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sl)}
+.dl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
+.dl-name{font-size:17px;color:var(--navy)}
+.dl-des{font-size:14px;margin-top:1px}
+.dl-meta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:8px}.dl-ph{font-size:13px;color:var(--sl);margin-right:4px;white-space:nowrap}
+@media(max-width:600px){.dtable{display:none}.dlist{display:block}}

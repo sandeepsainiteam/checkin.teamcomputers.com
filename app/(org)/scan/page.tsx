@@ -58,7 +58,7 @@ export default function Scan() {
           <div style={{ marginTop: 8 }}>
             {found.map((d) => (
               <div key={d.id} className="card row between" style={{ padding: 12, marginBottom: 8 }}>
-                <div onClick={() => setOpen(d)} style={{ cursor: 'pointer' }}><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.company}</div><div><RegChip d={d} /><InChip d={d} tz={event.tz} /></div></div>
+                <div onClick={() => setOpen(d)} style={{ cursor: 'pointer' }}><div className="dl-co">{d.company}</div><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.designation}</div><div><RegChip d={d} /><InChip d={d} tz={event.tz} /></div></div>
                 {d.status === 'approved' && !d.checked_in_at && d.qr
                   ? <button onClick={() => scan(d.qr!, 'lookup')}>Check in</button>
                   : <button className="ghost sm" onClick={() => setOpen(d)}>Details</button>}
