@@ -8,6 +8,8 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { DEFAULT_REM, DEFAULT_TPL } from '@/lib/format';
 import type { EventRow } from '@/lib/types';
 
+const CITIES = ['Delhi NCR', 'Mumbai', 'Pune', 'Bangalore', 'Chennai', 'Hyderabad', 'Ahmedabad'];
+
 export default function EventSetup() {
   const { event, setEventId, reload, toast } = useData();
   const router = useRouter();
@@ -44,7 +46,10 @@ export default function EventSetup() {
       <p className="sub">Shared with every organizer device. Times are India Standard Time.</p>
       <form className="evform" onSubmit={submit}>
         <label className="f"><span>Event name</span><input required value={f.name || ''} onChange={(e) => set({ name: e.target.value })} /></label>
-        <label className="f"><span>City</span><input required placeholder="e.g. New Delhi" value={f.venue || ''} onChange={(e) => set({ venue: e.target.value })} /></label>
+        <label className="f"><span>City</span><select required value={f.venue || ''} onChange={(e) => set({ venue: e.target.value })}>
+          <option value="">Choose a city</option>
+          {[...CITIES, ...(f.venue && !CITIES.includes(f.venue) ? [f.venue] : [])].map((c) => <option key={c}>{c}</option>)}
+        </select></label>
         <div className="grid3">
           <label className="f"><span>Date</span><input type="date" required value={f.event_date || ''} onChange={(e) => set({ event_date: e.target.value })} /></label>
           <label className="f"><span>Starts</span><input type="time" required value={f.start_time || ''} onChange={(e) => set({ start_time: e.target.value })} /></label>
