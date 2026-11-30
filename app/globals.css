@@ -220,4 +220,6 @@ dialog .dh h2{margin:0}dialog .db{padding:16px 18px}
 .live{display:inline-block;flex:none}
 .pills button{font-size:14px}
 .wordmark{font-family:Lexend,system-ui,sans-serif}
-.tool-name{font-weight:700;color:var(--brand)}.tool-name span{font-weight:400;color:var(--sl)}
+.logo-lockup{display:inline-grid;justify-items:start;gap:3px}
+.logo-sub{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00a3c4;line-height:1;padding-left:2px;white-space:nowrap}
+.home .hello{margin-bottom:4px}

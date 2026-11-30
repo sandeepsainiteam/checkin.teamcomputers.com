@@ -21,7 +21,7 @@ export default function Login() {
   return (
     <main className="login">
       <div className="login-card">
-        <Logo height={34} /><div className="small" style={{ margin: "6px 0 18px", fontWeight: 600 }}>Delegate Boarding</div>
+        <div style={{ marginBottom: 20 }}><Logo height={52} sub /></div>
         <h1>Organizer sign-in</h1>
         <p className="sub">For Team Computers event staff.</p>
         <button className="wide" onClick={microsoft}>Sign in with Microsoft</button>

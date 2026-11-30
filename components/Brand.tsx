@@ -7,15 +7,14 @@ import { useEffect, useState } from 'react';
  */
 const LOGO = '/brand/team-computers-logo.png';
 
-export function Logo({ height = 30 }: { height?: number }) {
+export function Logo({ height = 30, sub = false }: { height?: number; sub?: boolean }) {
   const [ok, setOk] = useState(false);
   useEffect(() => { const i = new Image(); i.onload = () => setOk(true); i.src = LOGO; }, []);
-  return ok ? (
+  const mark = ok
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={LOGO} alt="Team Computers" height={height} style={{ height, width: 'auto', display: 'block' }} />
-  ) : (
-    <span className="wordmark" style={{ fontSize: height * 0.62 }}>Team Computers</span>
-  );
+    ? <img src={LOGO} alt="Team Computers" height={height} style={{ height, width: 'auto', display: 'block' }} />
+    : <span className="wordmark" style={{ fontSize: height * 0.5, height, display: 'flex', alignItems: 'center' }}>Team Computers</span>;
+  return sub ? <span className="logo-lockup">{mark}<span className="logo-sub">Delegate Boarding</span></span> : mark;
 }
 
 type IconName = 'scan' | 'dashboard' | 'delegates' | 'approvals' | 'invite' | 'remind' | 'walkin' | 'printer' | 'event' | 'kiosk' | 'sheet' | 'calendar';

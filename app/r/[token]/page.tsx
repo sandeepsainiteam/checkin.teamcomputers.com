@@ -49,7 +49,7 @@ export default async function Register({ params }: { params: Promise<{ token: st
   return (
     <main className="public">
       <div className="public-card">
-        <Logo height={30} />
+        <div style={{ marginBottom: 14 }}><Logo height={40} /></div>
         <h1>{e.name}</h1>
         <p className="sub">{longDate(e.event_date)} · {eventWhen(e)}<br />{e.venue}</p>
         {d.status === 'invited' ? (

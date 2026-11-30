@@ -48,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   if (!loading && !me) {
     return (
       <main className="login"><div className="login-card">
-        <Logo height={34} />
+        <Logo height={44} sub />
         <h1 style={{ marginTop: 18 }}>No organizer access</h1>
         <p className="sub">This account isn’t on the Delegate Boarding organizer list. Ask an event admin to add you.</p>
         <button className="ghost wide" onClick={signOut}>Sign out</button>
@@ -60,7 +60,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className={`app ${drawer ? 'drawer-open' : ''}`}>
       <header className="hdr">
         <button className="icon-btn hamb" aria-label="Open menu" onClick={() => setDrawer(true)}><Svg d={I.menu} size={28} /></button>
-        <Link href="/" className="hdr-logo" aria-label="Home"><Logo height={30} /><span className="hdr-app">Delegate Boarding</span></Link>
+        <Link href="/" className="hdr-logo" aria-label="Delegate Boarding home"><Logo height={34} sub /></Link>
         {events.length > 0 && (
           <select className="hdr-event" aria-label="Event" value={event?.id || ''} onChange={(e) => setEventId(e.target.value)}>
             {events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
@@ -83,7 +83,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       <aside className="drawer" aria-label="Menu">
-        <div className="drawer-top"><Logo height={28} /><button className="icon-btn close" aria-label="Close menu" onClick={() => setDrawer(false)}>×</button></div>
+        <div className="drawer-top"><Logo height={34} sub /><button className="icon-btn close" aria-label="Close menu" onClick={() => setDrawer(false)}>×</button></div>
         <nav>
           {MENU.map((m) => (
             <Link key={m.href} href={m.href} className={on(m.href) ? 'on' : ''}>
