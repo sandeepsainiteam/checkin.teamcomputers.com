@@ -44,7 +44,7 @@ async function accessToken() {
   return cached.token;
 }
 
-async function g(path: string, init: RequestInit = {}) {
+export async function g(path: string, init: RequestInit = {}) {
   const res = await fetch(`${API}/${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json', ...(init.headers || {}) },

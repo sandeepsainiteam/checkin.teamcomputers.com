@@ -18,6 +18,8 @@ Node print agent on desk laptops (`print-agent/`) sending ZPL to Zebra printers.
 - Badge: 2" × 1.5", name larger bold on top, company smaller bold below, centred, never clipped. Same rules in
   `components/ui.tsx` (`Badge`, screen/browser print) and `lib/zpl.ts` (Zebra). Run `npm run test:zpl` after edits.
 - Messages are logged (not sent) when provider keys are missing — keep that fallback.
+- Google Form import (`lib/forms.ts`): one delegate per email per event, latest response wins while pending,
+  decided delegates are never changed; re-running an import must change nothing (`source_ref`).
 - Mobile first: phones get the bottom tab bar (`.nav-bottom`), laptops the top tabs. Check new screens at 390px wide.
 
 ## Making changes

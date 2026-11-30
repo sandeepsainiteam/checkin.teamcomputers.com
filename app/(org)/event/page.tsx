@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/components/Data';
 import { SheetCard } from '@/components/SheetCard';
+import { FormCard } from '@/components/FormCard';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { DEFAULT_REM, DEFAULT_TPL } from '@/lib/format';
 import type { EventRow } from '@/lib/types';
@@ -65,7 +66,7 @@ export default function EventSetup() {
           </div>
         </div>
       </form>
-      {!isNew && event && <SheetCard />}
+      {!isNew && event && <><FormCard /><SheetCard /></>}
     </section>
   );
 }

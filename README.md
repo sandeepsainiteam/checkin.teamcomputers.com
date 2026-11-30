@@ -121,7 +121,25 @@ Times are in the event's time zone. The app rewrites both tabs on every sync, so
 
 **How fast it updates:** normally within a few seconds of any change. During a check-in rush, updates are batched and the sheet catches up within about a minute; the `/api/cron/sheets` job runs every minute and needs Vercel Pro. **Sync now** forces an immediate update. If a sync fails (for example, the sheet isn't shared), the reason shows on the Event setup screen and the app retries every minute.
 
-## 9. End-to-end test
+## 9. Registrations from a Google Form (one per event)
+
+Each event can take its registrations from its own Google Form. New responses appear in the app as **Pending Approval** within about a minute, and the approvers are emailed. The app's live **Delegates** and **Summary** tabs can be written into the same spreadsheet, so each event has one spreadsheet with everything.
+
+**Once:** the Google service account from section 8 must exist, and you must run `supabase/migrations/003_google_form.sql` in Supabase.
+
+**For each event:**
+1. Create the Google Form, with questions for at least **Full name** and **Email**, plus Mobile, Company and Designation if wanted. Any other questions are kept with each delegate.
+2. In the Form, open **Responses → Link to Sheets → Create a new spreadsheet**. Submit one test response so the sheet has its column headings.
+3. Share that spreadsheet with the service account email as an **Editor**.
+4. In the app, open **Event setup → Registrations from Google Form**, paste the spreadsheet link and tap **Link form**. Check that the detected columns are right, then **Save columns**.
+5. Optionally, tap **Also add live Delegates & Summary tabs to this spreadsheet**.
+
+**How it behaves:**
+* **Re-submissions:** if someone submits again with the same email, their latest answers replace the earlier ones while they're still pending. After an approver has decided, later submissions are ignored.
+* **Invited people:** if someone you invited fills in the Form instead of using their personal link, they're matched by email and move to Pending.
+* **Checking:** the app checks each Form every minute from now until two days after the event. **Import now** checks immediately.
+
+## 10. End-to-end test
 
 Do this twice, once with a phone camera and once with the USB scanner:
 

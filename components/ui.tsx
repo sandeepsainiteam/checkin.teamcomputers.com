@@ -14,6 +14,7 @@ export function InChip({ d, tz }: { d: Delegate; tz: string }) {
 }
 
 export function WalkChip({ d }: { d: Delegate }) {
+  if (d.source === 'form') return <span className="chip c-form">Google Form</span>;
   return d.source === 'walkin' ? <span className="chip c-walk">Walk-in</span> : null;
 }
 
