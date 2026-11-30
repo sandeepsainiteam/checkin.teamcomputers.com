@@ -24,10 +24,13 @@ export default function Login() {
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setMsg('');
-    const { error } = await sb.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+    const { error } = await sb.auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    });
     setBusy(false);
     if (error) return setMsg(error.message);
-    setSent(true); setMsg(`We emailed a 6-digit code to ${email.trim()}.`);
+    setSent(true); setMsg(`Check ${email.trim()}: enter the 6-digit code here, or tap the sign-in link in the email.`);
   };
 
   const verify = async (e: React.FormEvent) => {

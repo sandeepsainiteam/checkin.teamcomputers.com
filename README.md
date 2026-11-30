@@ -24,7 +24,7 @@ Event check-in app for Team Computers. It's an installable app (PWA) for organiz
 
 1. In Supabase, open **SQL Editor**. Run `supabase/migrations/001_init.sql`, then `supabase/seed_roles.sql`.
 2. **Sign-in with Google:** in Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application). Add the callback URL that Supabase shows under **Authentication → Providers → Google** as an Authorized redirect URI. Paste the client ID and secret into that Supabase page and enable it. Set the OAuth consent screen to **Internal** so only teamcomputers.com accounts can use it.
-   **Sign-in with an emailed code (backup):** Supabase → Authentication → **Email Templates → Magic Link**: make the message show the code, e.g. `Your Delegate Boarding sign-in code is {{ .Token }}`.
+   **Sign-in by email (backup):** works straight away; Supabase's standard email contains a sign-in link. Once custom SMTP is set up (Authentication → Emails → SMTP, e.g. with Mailchimp Transactional), edit the **Magic link or OTP** template to also show the code: `Your Delegate Boarding sign-in code is {{ .Token }}`. The code is better inside the installed phone app, because email links open in the phone's browser.
 3. **Authentication → URL configuration:** set the Site URL to `https://checkin.teamcomputers.com` and add `https://checkin.teamcomputers.com/auth/callback` to the redirect URLs.
 
 **Roles** live in the `staff` table, and the database enforces them:
