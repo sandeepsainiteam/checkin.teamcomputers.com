@@ -5,7 +5,7 @@ import { Empty, WalkChip } from '@/components/ui';
 import { clock, eventWhen, longDate } from '@/lib/format';
 
 export default function Dashboard() {
-  const { event, delegates, desks } = useData();
+  const { event, delegates } = useData();
   if (!event) return <section className="band"><Empty><h1>No events yet</h1><p>Create your first event to get started.</p><Link className="btn" href="/event?new=1">Create event</Link></Empty></section>;
 
   const approved = delegates.filter((d) => d.status === 'approved');
@@ -34,7 +34,7 @@ export default function Dashboard() {
           <h2>Latest arrivals</h2>
           <ol className="feed">
             {feed.length ? feed.map((d) => (
-              <li key={d.id}><time>{clock(d.checked_in_at, event.tz)}</time><div><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.company} · {label[d.check_in_method || ''] || d.check_in_method} · {desks.find((k) => k.id === d.desk_id)?.name || ''}</div></div></li>
+              <li key={d.id}><time>{clock(d.checked_in_at, event.tz)}</time><div><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.company} · {label[d.check_in_method || ''] || d.check_in_method}</div></div></li>
             )) : <li className="small">No one has checked in yet.</li>}
           </ol>
         </div>

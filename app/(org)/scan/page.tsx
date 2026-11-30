@@ -10,7 +10,7 @@ import { Badge, InChip, JobChip, RegChip, WalkChip } from '@/components/ui';
 import type { Delegate } from '@/lib/types';
 
 export default function Scan() {
-  const { me, event, delegates, desks, deskId, setDeskId, jobs } = useData();
+  const { me, event, delegates, desks, deskId, jobs } = useData();
   const { checkIn, queueBadge } = useCheckIn();
   const [mode, setMode] = useState<'camera' | 'usb'>(() => (typeof window !== 'undefined' && matchMedia('(pointer:coarse)').matches ? 'camera' : 'usb'));
   const [res, setRes] = useState<ScanOutcome | null>(null);
@@ -36,13 +36,8 @@ export default function Scan() {
     <section className="band">
       <div className="row between" style={{ marginBottom: 12 }}>
         <div><h1>Check-in</h1><p className="small" style={{ margin: 0 }}>{inside} checked in · {approved.length - inside} yet to check in</p></div>
-        <label className="f" style={{ margin: 0, minWidth: 200 }}><span>Badges print at</span>
-          <select value={deskId || ''} onChange={(e) => setDeskId(e.target.value)}>
-            {desks.length ? desks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>) : <option value="">No desks — add one</option>}
-          </select>
-        </label>
       </div>
-      {!desks.length && <p className="card">Add a check-in desk and printer in <Link href="/desks">Badges & printers</Link> first.</p>}
+      {!desks.length && <p className="card">Set up a badge printer in <Link href="/desks">Badges & Printers</Link> first.</p>}
 
       <div className="grid2">
         <div>
@@ -75,10 +70,10 @@ export default function Scan() {
         </div>
 
         <div>
-          <h2>Printer at this desk</h2>
+          <h2>Badge printer</h2>
           <div className="printer">
             <div className="small" style={{ justifySelf: 'start', color: '#cfd6dd' }}>
-              <span className={`dot ${desk?.printer_kind === 'none' ? 'off' : ''}`} />{desk ? `${desk.name} · ${desk.printer_name || desk.printer_kind}` : 'No desk selected'}
+              <span className={`dot ${desk?.printer_kind === 'none' ? 'off' : ''}`} />{desk ? (desk.printer_name || desk.name) : 'No printer set up'}
             </div>
             <div className="slot" />
             {lastJob ? <>

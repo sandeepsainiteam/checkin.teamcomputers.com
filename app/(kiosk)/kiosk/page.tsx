@@ -6,7 +6,7 @@ import { UsbScanner } from '@/components/Scanner';
 import { BrowserPrinter, useCheckIn, type ScanOutcome } from '@/components/checkin';
 
 function Kiosk() {
-  const { event, desks, deskId, setDeskId, me, loading } = useData();
+  const { event, me, loading } = useData();
   const { checkIn } = useCheckIn();
   const [r, setR] = useState<ScanOutcome | null>(null);
   useEffect(() => { if (!r) return; const t = setTimeout(() => setR(null), 7000); return () => clearTimeout(t); }, [r]);
@@ -17,19 +17,15 @@ function Kiosk() {
     <div className="kio">
       <Link className="btn exit sm" href="/scan">Exit kiosk</Link>
       <div style={{ width: '100%', maxWidth: 760 }}>
-        <p style={{ color: '#9aa5b1', fontWeight: 700 }}>{event.name} ·{' '}
-          <select value={deskId || ''} onChange={(e) => setDeskId(e.target.value)} style={{ width: 'auto', background: 'transparent', color: '#9aa5b1', border: 0, minHeight: 0, padding: 0, fontWeight: 700 }}>
-            {desks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
-        </p>
+        <p style={{ color: '#9aa5b1', fontWeight: 700 }}>{event.name}</p>
         <h1>Welcome. Scan your QR pass.</h1>
         <div className={`k-msg k-${r?.kind || ''}`} aria-live="assertive">
           {r?.kind === 'ok' && `Welcome, ${r.delegate?.name}! Your badge is printing.`}
           {r?.kind === 'dup' && `You’re already checked in. ${r.sub || ''}`}
-          {r?.kind === 'bad' && `${r.title}. Please see the desk staff.`}
+          {r?.kind === 'bad' && `${r.title}. Please see the event staff.`}
         </div>
         <UsbScanner keepFocus onCode={async (c) => { const x = await checkIn(c, 'usb'); if (x) setR(x); }} />
-        <p className="small" style={{ color: '#9aa5b1' }}>Your badge prints automatically. Need help? Ask the desk staff.</p>
+        <p className="small" style={{ color: '#9aa5b1' }}>Your badge prints automatically. Need help? Ask the event staff.</p>
       </div>
     </div>
   );

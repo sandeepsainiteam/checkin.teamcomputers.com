@@ -8,7 +8,7 @@ import { useCheckIn } from './checkin';
 import { api, Dialog, InChip, JobChip, RegChip, WalkChip } from './ui';
 
 export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: () => void }) {
-  const { me, event, desks, jobs, toast } = useData();
+  const { me, event, jobs, toast } = useData();
   const { checkIn, queueBadge } = useCheckIn();
   const [msgs, setMsgs] = useState<MessageRow[]>([]);
   const [rejecting, setRejecting] = useState(false);
@@ -34,7 +34,7 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
         <dt>Mobile</dt><dd>{d.phone || '—'}</dd>
         {d.decided_by && <><dt>Decision</dt><dd>{STATUS_LABEL[d.status]} by {nameOf(d.decided_by)}<div className="small">{dayClock(d.decided_at, tz)} · {d.decided_by}</div></dd></>}
         {d.reason && <><dt>Reason</dt><dd>{d.reason}{d.reason_note ? ` — ${d.reason_note}` : ''}</dd></>}
-        {d.checked_in_at && <><dt>Checked in</dt><dd>{dayClock(d.checked_in_at, tz)} · {d.check_in_method} · {desks.find((k) => k.id === d.desk_id)?.name}{d.checked_in_by && <div className="small">by {nameOf(d.checked_in_by)}</div>}</dd></>}
+        {d.checked_in_at && <><dt>Checked in</dt><dd>{dayClock(d.checked_in_at, tz)} · {d.check_in_method}{d.checked_in_by && <div className="small">by {nameOf(d.checked_in_by)}</div>}</dd></>}
         {d.qr && <><dt>QR code</dt><dd><code>{d.qr}</code></dd></>}
         <dt>Badges printed</dt><dd>{printed}{last?.status === 'failed' && <span style={{ color: 'var(--bad)' }}> · last attempt failed: {last.error}</span>}</dd>
       </dl>

@@ -30,7 +30,7 @@ export default function EventSetup() {
     if (isNew) {
       const { data, error } = await sb.from('events').insert({ ...row, tpl: DEFAULT_TPL, rem: DEFAULT_REM }).select('id').single();
       if (error) return toast(error.message);
-      await sb.from('desks').insert([{ event_id: data.id, name: 'Desk A — Self-service' }, { event_id: data.id, name: 'Desk B — Staff' }]);
+      await sb.from('desks').insert([{ event_id: data.id, name: 'Main printer' }]);
       await reload(); setEventId(data.id); toast('Event created'); router.push('/invite');
     } else {
       const { error } = await sb.from('events').update(row).eq('id', event!.id);
