@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useData } from '@/components/Data';
 import { DelegateDetail, RejectForm } from '@/components/DelegateDetail';
 import { api, Empty, RegChip } from '@/components/ui';
+import { WaQueue } from '@/components/WaQueue';
 import { dayClock, nameOf } from '@/lib/format';
 
 export default function Approvals() {
@@ -16,7 +17,7 @@ export default function Approvals() {
 
   const approve = async (id: string) => {
     setBusy(id);
-    try { await api('/api/decide', { id, approve: true }); toast('Approved — QR pass sent by email and WhatsApp'); }
+    try { await api('/api/decide', { id, approve: true }); toast('Approved — QR pass sent'); }
     catch (e) { toast((e as Error).message); } finally { setBusy(null); }
   };
 
@@ -24,13 +25,15 @@ export default function Approvals() {
     <section className="band">
       <h1>Approvals</h1>
       <p className="sub">Either approver can decide; the first decision is final.{!me?.can_approve && ' You can view only.'}</p>
+      <WaQueue kinds={['confirmation']} />
       <div className="grid2">
         <div>
           <h2>Pending Approval ({pending.length})</h2>
           {pending.length ? pending.map((d) => (
             <div key={d.id} className="card" style={{ marginBottom: 10 }}>
+              <div className="dl-co">{d.company}</div>
               <b style={{ fontSize: 17 }}>{d.name}</b>
-              <div>{d.designation ? `${d.designation}, ` : ''}{d.company}</div>
+              <div>{d.designation}</div>
               <div className="small">{d.email} · {d.phone} · registered {dayClock(d.registered_at, event.tz)}</div>
               {rejectId === d.id ? <div style={{ marginTop: 12 }}><RejectForm d={d} onDone={() => setRejectId(null)} /></div> : (
                 <div className="row" style={{ marginTop: 12 }}>

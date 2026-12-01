@@ -129,3 +129,21 @@ export const remOf = (e: EventRow, k: 't2' | 'day'): Reminder => ({ ...DEFAULT_R
 
 export const nameOf = (email?: string | null) =>
   (email || '').split('@')[0].split('.').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : '')).join(' ');
+
+/** Today's date (YYYY-MM-DD) in a time zone. */
+export function todayIn(tz: string) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
+/** Running = today in the event's time zone; Upcoming = later; Completed = earlier. */
+export function eventPhase(e: Pick<EventRow, 'event_date' | 'tz'>): 'running' | 'upcoming' | 'completed' {
+  const t = todayIn(e.tz);
+  return e.event_date === t ? 'running' : e.event_date > t ? 'upcoming' : 'completed';
+}
+
+/** wa.me link that opens WhatsApp (phone app or WhatsApp Web) with the message typed in. Indian 10-digit numbers get +91. */
+export function waLink(phone: string, text: string) {
+  let n = phone.replace(/[^\d]/g, '').replace(/^0+/, '');
+  if (n.length === 10) n = `91${n}`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}

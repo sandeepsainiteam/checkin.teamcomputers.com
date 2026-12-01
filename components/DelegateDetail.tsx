@@ -4,11 +4,13 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { dayClock, nameOf, registerLink, passLink } from '@/lib/format';
 import { REJECT_REASONS, STATUS_LABEL, type Delegate, type MessageRow, type RejectReason } from '@/lib/types';
 import { useData } from './Data';
+import { LEVELS, autoLevel } from '@/lib/level';
 import { useCheckIn } from './checkin';
+import { WaSendButton } from './WaQueue';
 import { api, Dialog, InChip, JobChip, RegChip, WalkChip } from './ui';
 
 export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: () => void }) {
-  const { me, event, desks, jobs, toast } = useData();
+  const { me, event, jobs, toast } = useData();
   const { checkIn, queueBadge } = useCheckIn();
   const [msgs, setMsgs] = useState<MessageRow[]>([]);
   const [rejecting, setRejecting] = useState(false);
@@ -30,11 +32,22 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
       <dl className="kv">
         <dt>Company</dt><dd>{d.company || '—'}</dd>
         <dt>Designation</dt><dd>{d.designation || '—'}</dd>
+        <dt>Level</dt><dd>
+          <select value={d.level_override || ''} style={{ minHeight: 36, padding: '4px 8px', width: 'auto' }}
+            onChange={async (e) => {
+              const v = e.target.value || null;
+              const { error } = await supabaseBrowser().from('delegates').update({ level_override: v }).eq('id', d.id);
+              toast(error ? error.message : v ? `Level set to ${v}` : 'Level back to automatic');
+            }}>
+            <option value="">Automatic: {autoLevel(d.designation) || 'Not given'}</option>
+            {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </dd>
         <dt>Email</dt><dd>{d.email || '—'}</dd>
         <dt>Mobile</dt><dd>{d.phone || '—'}</dd>
         {d.decided_by && <><dt>Decision</dt><dd>{STATUS_LABEL[d.status]} by {nameOf(d.decided_by)}<div className="small">{dayClock(d.decided_at, tz)} · {d.decided_by}</div></dd></>}
         {d.reason && <><dt>Reason</dt><dd>{d.reason}{d.reason_note ? ` — ${d.reason_note}` : ''}</dd></>}
-        {d.checked_in_at && <><dt>Checked in</dt><dd>{dayClock(d.checked_in_at, tz)} · {d.check_in_method} · {desks.find((k) => k.id === d.desk_id)?.name}{d.checked_in_by && <div className="small">by {nameOf(d.checked_in_by)}</div>}</dd></>}
+        {d.checked_in_at && <><dt>Checked in</dt><dd>{dayClock(d.checked_in_at, tz)} · {d.check_in_method}{d.checked_in_by && <div className="small">by {nameOf(d.checked_in_by)}</div>}</dd></>}
         {d.qr && <><dt>QR code</dt><dd><code>{d.qr}</code></dd></>}
         <dt>Badges printed</dt><dd>{printed}{last?.status === 'failed' && <span style={{ color: 'var(--bad)' }}> · last attempt failed: {last.error}</span>}</dd>
       </dl>
@@ -59,7 +72,8 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
       <ul className="log">
         {msgs.length ? msgs.map((m) => (
           <li key={m.id}><time>{dayClock(m.created_at, tz)}</time><div><b>{m.kind.replace('_', ' ')}</b> · {m.channel} → {m.recipient}
-            <div className="small">{m.status === 'sent' ? 'Sent' : m.status === 'logged' ? 'Logged (provider not configured)' : `Failed: ${m.error}`}</div></div></li>
+            <div className="small">{m.status === 'sent' ? 'Sent' : m.status === 'logged' ? (m.channel === 'whatsapp' ? 'Ready to send from your WhatsApp' : 'Not sent: email not set up yet') : `Failed: ${m.error}`}</div>
+            {m.status === 'logged' && m.channel === 'whatsapp' && <div style={{ marginTop: 6 }}><WaSendButton m={m} onSent={() => setMsgs((l) => l.map((x) => x.id === m.id ? { ...x, status: 'sent' } : x))} /></div>}</div></li>
         )) : <li className="small">No messages yet.</li>}
       </ul>
     </Dialog>

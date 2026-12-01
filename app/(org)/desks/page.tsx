@@ -8,12 +8,12 @@ import type { Desk } from '@/lib/types';
 
 const KINDS = [
   { v: 'zebra', l: 'Zebra label printer (via print agent)' },
-  { v: 'browser', l: 'This browser prints (desk laptop, silent kiosk printing)' },
+  { v: 'browser', l: 'This browser prints (laptop with silent kiosk printing)' },
   { v: 'none', l: 'No printer' },
 ];
 
 function DeskCard({ d }: { d: Desk }) {
-  const { event, jobs, toast, setDeskId } = useData();
+  const { event, jobs, toast, deskId, setDeskId } = useData();
   const [x, setX] = useState(d);
   const [key, setKey] = useState('');
   const sb = supabaseBrowser();
@@ -21,7 +21,7 @@ function DeskCard({ d }: { d: Desk }) {
   const lastTest = jobs.find((j) => j.desk_id === d.id && j.kind === 'test');
   const save = async () => {
     const { error } = await sb.from('desks').update({ name: x.name, printer_kind: x.printer_kind, printer_name: x.printer_name, printer_address: x.printer_address }).eq('id', d.id);
-    toast(error ? error.message : 'Desk saved');
+    toast(error ? error.message : 'Printer saved');
   };
   const test = async () => {
     await save();
@@ -31,12 +31,12 @@ function DeskCard({ d }: { d: Desk }) {
   };
   return (
     <div className="card" style={{ marginBottom: 12 }}>
-      <label className="f"><span>Desk name</span><input value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} /></label>
+      <label className="f"><span>Printer label</span><input value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} /></label>
       <label className="f"><span>Printing</span>
         <select value={x.printer_kind} onChange={(e) => setX({ ...x, printer_kind: e.target.value as Desk['printer_kind'] })}>{KINDS.map((k) => <option key={k.v} value={k.v}>{k.l}</option>)}</select>
       </label>
       {x.printer_kind === 'zebra' && <>
-        <label className="f"><span>Printer name</span><input value={x.printer_name} placeholder="Zebra ZD421d — Desk A" onChange={(e) => setX({ ...x, printer_name: e.target.value })} /></label>
+        <label className="f"><span>Printer name</span><input value={x.printer_name} placeholder="Zebra ZD421d" onChange={(e) => setX({ ...x, printer_name: e.target.value })} /></label>
         <label className="f"><span>Printer address</span><input value={x.printer_address} placeholder="192.168.1.50 (network) or USB queue name" onChange={(e) => setX({ ...x, printer_address: e.target.value })} /></label>
         <p className="small"><span className={`dot ${agentOnline ? '' : 'off'}`} />Print agent {agentOnline ? 'online' : d.agent_seen_at ? `last seen ${dayClock(d.agent_seen_at, event!.tz)}` : 'not connected yet'}</p>
         <div className="row" style={{ marginBottom: 8 }}>
@@ -44,10 +44,11 @@ function DeskCard({ d }: { d: Desk }) {
           {key && <code style={{ fontSize: 13 }}>{key}</code>}
         </div>
       </>}
-      {x.printer_kind === 'browser' && <p className="small">Open the Scan screen or the kiosk on this desk’s laptop with this desk selected. Start Chrome with <code>--kiosk-printing</code> and make the label printer the default so badges print without a dialog.</p>}
+      {x.printer_kind === 'browser' && <p className="small">Open the Scan screen or the kiosk on the laptop connected to this printer, and tap Print badges here. Start Chrome with <code>--kiosk-printing</code> and make the label printer the default so badges print without a dialog.</p>}
       <div className="row">
         <button className="ghost" onClick={save}>Save</button>
         <button onClick={test} disabled={x.printer_kind === 'none'}>Test print</button>
+        {deskId === d.id ? <span className="chip c-in">Badges print here</span> : <button className="ghost sm" onClick={() => { setDeskId(d.id); toast(`Badges from this device now print on ${d.name}`); }}>Print badges here</button>}
         <span className="small">{d.last_test_at ? `Last successful test ${dayClock(d.last_test_at, event!.tz)}` : 'No test print yet'}</span>
         {lastTest && <JobChip j={lastTest} />}
       </div>
@@ -66,12 +67,12 @@ export default function Desks() {
       <p className="sub">2 × 1.5 inch label. Name on top in larger bold, company below in smaller bold, centred and shrunk to fit.</p>
       <div className="grid2">
         <div>
-          <h2>Check-in desks</h2>
+          <h2>Printers</h2>
           {desks.map((d) => <DeskCard key={d.id} d={d} />)}
           <button className="ghost" onClick={async () => {
-            const { error } = await supabaseBrowser().from('desks').insert({ event_id: event.id, name: `Desk ${String.fromCharCode(65 + desks.length)}` });
-            toast(error ? error.message : 'Desk added');
-          }}>+ Add desk</button>
+            const { error } = await supabaseBrowser().from('desks').insert({ event_id: event.id, name: `Printer ${desks.length + 1}` });
+            toast(error ? error.message : 'Printer added');
+          }}>+ Add printer</button>
         </div>
         <div>
           <h2>Label preview at true size</h2>

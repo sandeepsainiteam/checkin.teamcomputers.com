@@ -1,8 +1,8 @@
 # Delegate Boarding
 
-Event check-in app for Team Computers. It's an installable app (PWA) for organizer phones, plus a laptop portal and a self-service kiosk, all at one address.
+Event check-in app for Team Computers. It's an installable app (PWA) for organizer phones, plus a laptop portal, all at one address.
 
-**What it does:** invitations by email (Mailchimp) and WhatsApp Business → personal registration links → approval by Shubham or Sandeep → QR pass with Add to Calendar → reminders → QR check-in by phone camera or USB scanner → automatic 2 × 1.5 inch badge printing → live dashboard and walk-ins.
+**What it does:** invitations by email (Gmail) and WhatsApp → personal registration links → approval by Shubham or Sandeep → QR pass with Add to Calendar → reminders → QR check-in by phone camera or USB scanner → automatic 2 × 1.5 inch badge printing → live dashboard and walk-ins.
 
 **Built with:** Next.js 15, Supabase (Postgres, sign-in, live updates, file storage), and Vercel (hosting and the reminder schedule). A small Node print agent runs on each check-in desk laptop.
 
@@ -15,15 +15,16 @@ Event check-in app for Team Computers. It's an installable app (PWA) for organiz
 | Supabase | Database, sign-in, live dashboard | Create a project in the **Mumbai (ap-south-1)** region |
 | Vercel | Hosts the app, runs scheduled reminders | Use the **Pro** plan to send reminders every 15 minutes (Hobby runs crons once a day) |
 | GitHub | Holds this code | A private repo |
-| Mailchimp Transactional (Mandrill) | Invitation, confirmation and reminder emails | Verify `teamcomputers.com` as a sending domain (IT adds DNS records) |
-| Meta WhatsApp Business (Cloud API) | WhatsApp messages | Directly, or through a provider such as Gupshup, Interakt or Twilio |
-| Microsoft Entra ID (IT) | Organizers sign in with Team Computers accounts | An app registration for Supabase's Azure provider |
+| Google Workspace mailbox | Invitation, confirmation and reminder emails | e.g. events@teamcomputers.com with an app password (section 5a). Mailchimp Transactional also works. |
+| Meta WhatsApp Business (Cloud API), optional | Fully automatic WhatsApp | Without it, organizers send each WhatsApp from their own phone with one tap (section 5b) |
+| Google Cloud (IT) | Organizers sign in with their Team Computers Google accounts | An OAuth client for Supabase's Google provider |
 | Google Cloud (IT) | Live Google Sheet of delegates | A service account with the Sheets API enabled (section 8) |
 
 ## 2. Database
 
 1. In Supabase, open **SQL Editor**. Run `supabase/migrations/001_init.sql`, then `supabase/seed_roles.sql`.
-2. **Authentication → Providers → Azure:** paste the client ID, secret and tenant URL from IT. Add the redirect URL Supabase shows to the Entra app registration.
+2. **Sign-in with Google:** in Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application). Add the callback URL that Supabase shows under **Authentication → Providers → Google** as an Authorized redirect URI. Paste the client ID and secret into that Supabase page and enable it. Set the OAuth consent screen to **Internal** so only teamcomputers.com accounts can use it.
+   **Sign-in by email (backup):** works straight away; Supabase's standard email contains a sign-in link. Once custom SMTP is set up (Authentication → Emails → SMTP, e.g. with Mailchimp Transactional), edit the **Magic link or OTP** template to also show the code: `Your Delegate Boarding sign-in code is {{ .Token }}`. The code is better inside the installed phone app, because email links open in the phone's browser.
 3. **Authentication → URL configuration:** set the Site URL to `https://checkin.teamcomputers.com` and add `https://checkin.teamcomputers.com/auth/callback` to the redirect URLs.
 
 **Roles** live in the `staff` table, and the database enforces them:
@@ -54,7 +55,27 @@ Until the Mailchimp and WhatsApp keys are set, messages are **logged, not sent**
 3. Deploy. Then add the domain `checkin.teamcomputers.com` under **Domains**; IT adds the CNAME record.
 4. Scheduled reminders run from `vercel.json` every 15 minutes. Each reminder is sent once, at its scheduled time in the event's time zone.
 
-## 5. WhatsApp templates (submit for Meta approval)
+## 5a. Email through Gmail
+
+1. Pick the mailbox that sends, for example `events@teamcomputers.com` (a normal Google Workspace user or a shared mailbox with a licence).
+2. Sign in as that mailbox, turn on **2-Step Verification**, then open **myaccount.google.com/apppasswords**, create an app password named "Delegate Boarding" and copy the 16 characters. If the page is missing, the Workspace admin must allow app passwords (Admin console → Security → Less secure apps & app passwords, or allow 2-Step Verification).
+3. In Vercel add `GMAIL_USER` (the mailbox) and `GMAIL_APP_PASSWORD` (the 16 characters), then redeploy.
+4. Google Workspace sends up to about 2,000 emails a day per mailbox. Replies from delegates arrive in that mailbox.
+
+## 5a2. Invitations as a Mailchimp campaign
+
+1. In Mailchimp: **Profile → Extras → API keys → Create a key** (it ends in `-us21` or similar). **Audience → Settings → Audience name and defaults** shows the **Audience ID**.
+2. In Vercel add `MAILCHIMP_API_KEY` and `MAILCHIMP_AUDIENCE_ID`, then redeploy.
+3. In the app: **Invitations → Mailchimp → Add invitees to Mailchimp.** Every invitee (not yet registered, with an email) is added or updated in the audience with their personal registration link and tagged with the event name. The merge fields REGLINK, COMPANY, EVENT, EVDATE and EVCITY are created automatically.
+4. In Mailchimp, create a campaign to that tag with a button linking to `*|REGLINK|*`. Run step 3 again any time to add newcomers; it never duplicates anyone.
+
+Only add people who have agreed to hear from Team Computers; Mailchimp marks them as subscribed.
+
+## 5b. WhatsApp without the Business API (tap-to-send)
+
+When `WHATSAPP_TOKEN` is empty, every WhatsApp message (invitation, QR pass, reminders) waits in a **WhatsApp to send** list on Invitations, Approvals and Reminders, and on each delegate. **Send on WhatsApp** opens WhatsApp (phone app or WhatsApp Web) with the message typed in; the organizer presses send and the item is ticked off. Nothing is automated in WhatsApp itself, so the number is never at risk of a ban.
+
+## 5c. WhatsApp Business API templates (optional, submit for Meta approval)
 
 | Template name (env var) | Category | Body variables, in order | Header |
 | --- | --- | --- | --- |
@@ -120,7 +141,27 @@ Times are in the event's time zone. The app rewrites both tabs on every sync, so
 
 **How fast it updates:** normally within a few seconds of any change. During a check-in rush, updates are batched and the sheet catches up within about a minute; the `/api/cron/sheets` job runs every minute and needs Vercel Pro. **Sync now** forces an immediate update. If a sync fails (for example, the sheet isn't shared), the reason shows on the Event setup screen and the app retries every minute.
 
-## 9. End-to-end test
+## 9. Registrations from a Google Form (one per event)
+
+Each event can take its registrations from its own Google Form. New responses appear in the app as **Pending Approval** within about a minute, and the approvers are emailed. The app's live **Delegates** and **Summary** tabs can be written into the same spreadsheet, so each event has one spreadsheet with everything.
+
+**Once:** the Google service account from section 8 must exist, and you must run `supabase/migrations/003_google_form.sql` in Supabase.
+
+**For each event:**
+1. Create the Google Form, with questions for at least **Full name** and **Email**, plus Mobile, Company and Designation if wanted. Any other questions are kept with each delegate.
+2. In the Form, open **Responses → Link to Sheets → Create a new spreadsheet**. Submit one test response so the sheet has its column headings.
+3. Share that spreadsheet with the service account email as an **Editor**.
+4. In the app, open **Event setup → Registrations from Google Form**, paste the spreadsheet link and tap **Link form**. Check that the detected columns are right, then **Save columns**.
+5. Optionally, tap **Also add live Delegates & Summary tabs to this spreadsheet**.
+
+**How it behaves:**
+* **Re-submissions:** if someone submits again with the same email, their latest answers replace the earlier ones while they're still pending. After an approver has decided, later submissions are ignored.
+* **Invited people:** if someone you invited fills in the Form instead of using their personal link, they're matched by email and move to Pending.
+* **Checking:** the app checks each Form every minute from now until two days after the event. **Import now** checks immediately.
+
+**Agency trackers work too.** Any Google Sheet with a header row can be linked the same way, for example an agency's registration progress tracker. If it has no email column, people are matched by name + company. If it has an **"Approval by Team Computers"** column, the app writes **Yes** or **No** into that person's row as soon as an approver decides, so the agency sees decisions live. Share the sheet with the service account as an **Editor** for this.
+
+## 10. End-to-end test
 
 Do this twice, once with a phone camera and once with the USB scanner:
 

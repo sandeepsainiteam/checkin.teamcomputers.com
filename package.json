@@ -7,13 +7,16 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:zpl": "node --experimental-strip-types scripts/test-zpl.ts"
+    "test:zpl": "node --experimental-strip-types scripts/test-zpl.ts",
+    "test:level": "node --experimental-strip-types scripts/test-level.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",
+    "@types/nodemailer": "^8.0.2",
     "jsqr": "1.4.0",
     "next": "15.5.29",
+    "nodemailer": "^7.0.13",
     "qrcode": "1.5.4",
     "react": "19.1.1",
     "react-dom": "19.1.1",

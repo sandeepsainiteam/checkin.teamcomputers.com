@@ -1,5 +1,6 @@
 import 'server-only';
 import QRCode from 'qrcode';
+import nodemailer from 'nodemailer';
 import { supabaseAdmin } from './supabase/server';
 import type { Delegate, EventRow, Reminder } from './types';
 import {
@@ -19,8 +20,9 @@ async function sendEmail(o: {
   images?: { name: string; type: string; content: string }[];
   attachments?: { name: string; type: string; content: string }[];
 }): Promise<SendResult> {
+  if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) return sendGmail(o);
   const key = process.env.MANDRILL_API_KEY;
-  if (!key) return { status: 'logged', error: 'MANDRILL_API_KEY not set — message logged, not sent' };
+  if (!key) return { status: 'logged', error: 'Email not configured (GMAIL_USER / GMAIL_APP_PASSWORD) — message logged, not sent' };
   try {
     const res = await fetch('https://mandrillapp.com/api/1.0/messages/send', {
       method: 'POST',
@@ -43,10 +45,32 @@ async function sendEmail(o: {
   }
 }
 
+/** Gmail / Google Workspace over SMTP with an app password. Workspace allows ~2,000 messages a day per mailbox. */
+let gmail: nodemailer.Transporter | null = null;
+async function sendGmail(o: Parameters<typeof sendEmail>[0]): Promise<SendResult> {
+  gmail ??= nodemailer.createTransport({
+    host: 'smtp.gmail.com', port: 465, secure: true,
+    auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD!.replace(/\s/g, '') },
+  });
+  try {
+    const info = await gmail.sendMail({
+      from: { name: process.env.MAIL_FROM_NAME || 'Team Computers Events', address: process.env.MAIL_FROM || process.env.GMAIL_USER! },
+      to: o.to, subject: o.subject, text: o.text, html: o.html,
+      attachments: [
+        ...(o.images || []).map((i) => ({ filename: `${i.name}.png`, content: i.content, encoding: 'base64', contentType: i.type, cid: i.name })),
+        ...(o.attachments || []).map((a) => ({ filename: a.name, content: a.content, encoding: 'base64', contentType: a.type })),
+      ],
+    });
+    return { status: 'sent', providerId: info.messageId };
+  } catch (e) {
+    return { status: 'failed', error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 /** WhatsApp Cloud API: business-initiated messages must use a Meta-approved template. */
 async function sendWhatsApp(o: { to: string; template: string; params: string[]; headerImage?: string }): Promise<SendResult> {
   const token = process.env.WHATSAPP_TOKEN, phoneId = process.env.WHATSAPP_PHONE_ID;
-  if (!token || !phoneId) return { status: 'logged', error: 'WhatsApp not configured — message logged, not sent' };
+  if (!token || !phoneId) return { status: 'logged', error: 'Ready to send from your WhatsApp (tap Send on WhatsApp)' };
   const to = o.to.replace(/[^\d]/g, '').replace(/^0+/, '');
   const components: unknown[] = [];
   if (o.headerImage) components.push({ type: 'header', parameters: [{ type: 'image', image: { link: o.headerImage } }] });
@@ -111,7 +135,7 @@ export async function sendConfirmation(e: EventRow, d: Delegate) {
   if (d.email) {
     const text = `Dear ${d.name},\n\nYour place at ${e.name} is confirmed.\n\nDate: ${when}\nVenue: ${e.venue}\n\nShow the QR code below at the check-in desk; your badge prints automatically.\nYour pass online: ${passLink(d)}\n\nAdd to calendar: ${googleCalendar(e)}\n\nSee you there,\nTeam Computers Events`;
     const html = `<p>Dear ${esc(d.name)},</p><p>Your place at <b>${esc(e.name)}</b> is confirmed.</p>
-<table style="font-size:15px"><tr><td style="color:#666;padding-right:12px">Date</td><td><b>${esc(when)}</b></td></tr><tr><td style="color:#666">Venue</td><td><b>${esc(e.venue)}</b></td></tr></table>
+<table style="font-size:15px"><tr><td style="color:#666;padding-right:12px">Date</td><td><b>${esc(when)}</b></td></tr><tr><td style="color:#666">City</td><td><b>${esc(e.venue)}</b></td></tr></table>
 <p style="text-align:center"><img src="cid:qr" alt="Your QR pass" width="240" height="240"><br><code>${esc(d.qr)}</code></p>
 <p>Show this QR code at the check-in desk; your badge prints automatically. <a href="${passLink(d)}">Open your pass</a>.</p>
 <p><a href="${googleCalendar(e)}">Add to Google Calendar</a> · <a href="${outlookCalendar(e)}">Outlook</a> · <a href="${icsLink(d)}">Apple / other (.ics)</a></p>`;
@@ -123,7 +147,7 @@ export async function sendConfirmation(e: EventRow, d: Delegate) {
   }
   if (d.phone) {
     const params = [d.name, e.name, when, e.venue, passLink(d)];
-    out.push(await log(e, d, 'confirmation', 'whatsapp', d.phone, `Confirmed for ${e.name}, ${when}, ${e.venue}. Pass: ${passLink(d)}`,
+    out.push(await log(e, d, 'confirmation', 'whatsapp', d.phone, `Hi ${d.name}, your place at *${e.name}* is confirmed.\n${when}, ${e.venue}\n\nShow your QR pass at the check-in desk:\n${passLink(d)}`,
       await sendWhatsApp({ to: d.phone, template: process.env.WA_TPL_CONFIRM || 'registration_confirmed', params, headerImage: `${APP_URL}/api/qr/${d.token}` })));
   }
   return out;

@@ -9,7 +9,7 @@ import { Badge } from './ui';
 export interface ScanOutcome { kind: 'ok' | 'dup' | 'bad'; title: string; line: string; sub?: string; delegate?: Delegate; job?: PrintJob; at: number }
 
 export function useCheckIn() {
-  const { event, desks, deskId, toast } = useData();
+  const { event, deskId, toast } = useData();
   const busy = useRef(false);
 
   const checkIn = async (code: string, method: 'camera' | 'usb' | 'lookup'): Promise<ScanOutcome | null> => {
@@ -19,16 +19,14 @@ export function useCheckIn() {
       const { data, error } = await supabaseBrowser().rpc('check_in', { p_qr: code, p_method: method, p_desk: deskId });
       if (error) return { kind: 'bad', title: 'Could not check in', line: error.message, at: Date.now() };
       const r = data as CheckInResult;
-      const deskName = desks.find((d) => d.id === deskId)?.name || '';
       if (r.result === 'not_found') return { kind: 'bad', title: 'QR not recognised', line: 'This code is not a pass for this event.', at: Date.now() };
       if (r.result === 'not_approved') return { kind: 'bad', title: 'Not approved', line: `${r.delegate.name} — registration is ${r.delegate.status}.`, delegate: r.delegate, at: Date.now() };
       if (r.delegate.event_id !== event.id) return { kind: 'bad', title: 'Pass for another event', line: r.delegate.name, at: Date.now() };
       if (r.result === 'already') {
-        const desk = desks.find((d) => d.id === r.delegate.desk_id)?.name;
         return { kind: 'dup', title: 'Already Checked In', line: `${r.delegate.name} · ${r.delegate.company}`,
-          sub: `Original check-in ${clock(r.delegate.checked_in_at, event.tz)}${r.delegate.check_in_method ? ` by ${r.delegate.check_in_method}` : ''}${desk ? ` at ${desk}` : ''}`, delegate: r.delegate, at: Date.now() };
+          sub: `Original check-in ${clock(r.delegate.checked_in_at, event.tz)}${r.delegate.check_in_method ? ` by ${r.delegate.check_in_method}` : ''}`, delegate: r.delegate, at: Date.now() };
       }
-      return { kind: 'ok', title: 'Checked In', line: `${r.delegate.name} · ${r.delegate.company}`, sub: `${clock(r.delegate.checked_in_at, event.tz)} · ${deskName}`, delegate: r.delegate, job: r.job, at: Date.now() };
+      return { kind: 'ok', title: 'Checked In', line: `${r.delegate.name} · ${r.delegate.company}`, sub: clock(r.delegate.checked_in_at, event.tz), delegate: r.delegate, job: r.job, at: Date.now() };
     } catch (e) {
       toast((e as Error).message);
       return null;
@@ -60,7 +58,7 @@ export function ResultCard({ r, onReprint }: { r: ScanOutcome | null; onReprint?
 }
 
 /**
- * On a desk whose printer is "browser", this device prints badges itself.
+ * When the selected printer is set to "browser", this device prints badges itself.
  * It claims each queued job atomically so two open tabs never print the same badge twice.
  * For silent printing start Chrome with --kiosk-printing and set the label printer as default.
  */

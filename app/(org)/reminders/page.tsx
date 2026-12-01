@@ -1,4 +1,5 @@
 'use client';
+import { WaQueue } from '@/components/WaQueue';
 import { useEffect, useState } from 'react';
 import { useData } from '@/components/Data';
 import { api } from '@/components/ui';
@@ -25,6 +26,7 @@ export default function Reminders() {
     <section className="band">
       <h1>Reminders</h1>
       <p className="sub">{approved.length} approved delegates receive reminders. Pending, rejected and invited-only people are skipped.</p>
+      <WaQueue kinds={['reminder_t2', 'reminder_day']} />
       <div className="grid2">
         {(['t2', 'day'] as const).map((k) => {
           const x = r[k], set = (p: Partial<Reminder>) => setR({ ...r, [k]: { ...x, ...p } });

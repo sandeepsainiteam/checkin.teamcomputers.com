@@ -50,8 +50,17 @@ export interface EventRow {
   sheet_synced_at?: string | null;
   sheet_dirty?: boolean;
   sheet_error?: string | null;
+  form_sheet_id?: string | null;
+  form_tab?: string | null;
+  form_map?: FormMap;
+  form_synced_at?: string | null;
+  form_rows?: number;
+  form_error?: string | null;
   created_at: string;
 }
+
+/** Which Form column (header text) feeds each delegate field. */
+export type FormMap = Partial<Record<'timestamp' | 'name' | 'email' | 'phone' | 'company' | 'designation' | 'approval', string>>;
 
 export interface Desk {
   id: string;
@@ -74,7 +83,7 @@ export interface Delegate {
   designation: string;
   extra: Record<string, string>;
   status: RegStatus;
-  source: 'invite' | 'walkin';
+  source: 'invite' | 'walkin' | 'form';
   token: string;
   qr: string | null;
   invited_at: string | null;
@@ -87,6 +96,7 @@ export interface Delegate {
   checked_in_by: string | null;
   check_in_method: string | null;
   desk_id: string | null;
+  level_override?: string | null;
   created_at: string;
 }
 

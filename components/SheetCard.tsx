@@ -19,7 +19,7 @@ export function SheetCard() {
   };
 
   return (
-    <div className="card" style={{ marginTop: 24 }}>
+    <div className="card" id="sheet" style={{ marginTop: 24 }}>
       <h2>Google Sheet</h2>
       <p className="small">The app keeps a <b>Delegates</b> tab and a <b>Summary</b> tab up to date: registrations, approvals with reasons, check-in times, walk-ins and badge status. Within seconds normally, about a minute at peak check-in.</p>
       {info && !info.configured && <p className="card" style={{ background: 'var(--bg)' }}>The Google service account isn’t set up on the server yet. See README → Google Sheets.</p>}

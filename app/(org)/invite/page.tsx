@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useData } from '@/components/Data';
 import { api, RegChip } from '@/components/ui';
+import { WaQueue } from '@/components/WaQueue';
+import { MailchimpCard } from '@/components/MailchimpCard';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { fill, registerLink, tplOf } from '@/lib/format';
 import type { Templates } from '@/lib/types';
@@ -44,7 +46,7 @@ export default function Invite() {
     try {
       await save();
       const r = await api<{ delegates: number; sent: number; failed: number; logged: number }>('/api/invite', { eventId: event.id, mode });
-      toast(`${r.delegates} delegate(s): ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ''}${r.logged ? `, ${r.logged} logged (provider not configured)` : ''}`);
+      toast(`${r.delegates} delegate(s): ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ''}${r.logged ? `, ${r.logged} waiting (WhatsApp: tap Send below)` : ''}`);
     } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
   };
 
@@ -53,11 +55,13 @@ export default function Invite() {
     <section className="band">
       <h1>Invitations</h1>
       <p className="sub">Write once, preview per channel, send personal registration links. Placeholders: {'{{name}} {{company}} {{event}} {{date}} {{time}} {{venue}} {{link}}'}</p>
+      <WaQueue />
+      <MailchimpCard waiting={invitees.filter((d) => d.status === 'invited' && d.email).length} />
       <div className="grid2">
         <div>
           <div className="row" style={{ marginBottom: 8 }}>
-            <label className="chk"><input type="checkbox" checked={t.channels.email} onChange={(e) => set({ channels: { ...t.channels, email: e.target.checked } })} /> Email (Mailchimp)</label>
-            <label className="chk"><input type="checkbox" checked={t.channels.wa} onChange={(e) => set({ channels: { ...t.channels, wa: e.target.checked } })} /> WhatsApp Business</label>
+            <label className="chk"><input type="checkbox" checked={t.channels.email} onChange={(e) => set({ channels: { ...t.channels, email: e.target.checked } })} /> Email</label>
+            <label className="chk"><input type="checkbox" checked={t.channels.wa} onChange={(e) => set({ channels: { ...t.channels, wa: e.target.checked } })} /> WhatsApp</label>
           </div>
           <label className="f"><span>Email subject</span><input value={t.subject} onChange={(e) => set({ subject: e.target.value })} /></label>
           <label className="f"><span>Email body</span><textarea rows={8} value={t.email} onChange={(e) => set({ email: e.target.value })} /></label>

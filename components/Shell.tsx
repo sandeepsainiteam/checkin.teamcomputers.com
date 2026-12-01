@@ -1,75 +1,113 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useData } from './Data';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { BrowserPrinter } from './checkin';
+import { AppIcon, Logo, type IconName } from './Brand';
 
-const NAV = [
-  { href: '/', label: 'Dashboard', icon: 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z' },
-  { href: '/scan', label: 'Scan', icon: 'M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5zM7 11h10v2H7z' },
-  { href: '/delegates', label: 'Delegates', icon: 'M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.7 0-8 1.3-8 4v3h8v-3c0-1 .4-2.2 1.6-3.2A13 13 0 0 0 8 13zm8 0c-3 0-9 1.5-9 4.5V20h18v-2.5c0-3-6-4.5-9-4.5z' },
-  { href: '/approvals', label: 'Approvals', icon: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z' },
-  { href: '/invite', label: 'Invitations', icon: 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z', desk: true },
-  { href: '/reminders', label: 'Reminders', icon: 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z', desk: true },
-  { href: '/desks', label: 'Badges & printers', icon: 'M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8zm3-7a1 1 0 1 1 1-1 1 1 0 0 1-1 1zM18 3H6v4h12z', desk: true },
-  { href: '/event', label: 'Event setup', icon: 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z', desk: true },
+const MENU: { href: string; label: string; icon: IconName }[] = [
+  { href: '/', label: 'Home', icon: 'calendar' },
+  { href: '/scan', label: 'Scan & Check-in', icon: 'scan' },
+  { href: '/dashboard', label: 'Live Dashboard', icon: 'dashboard' },
+  { href: '/delegates', label: 'Delegates', icon: 'delegates' },
+  { href: '/approvals', label: 'Approvals', icon: 'approvals' },
+  { href: '/invite', label: 'Invitations', icon: 'invite' },
+  { href: '/reminders', label: 'Reminders', icon: 'remind' },
+  { href: '/desks', label: 'Badges & Printers', icon: 'printer' },
 ];
 
-const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={d} fill="currentColor" /></svg>;
+const Svg = ({ d, size = 24 }: { d: string; size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path d={d} fill="currentColor" /></svg>
+);
+const I = {
+  menu: 'M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z',
+  bell: 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z',
+  home: 'M12 3 2 12h3v8h5v-6h4v6h5v-8h3z',
+  people: 'M16 11a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 16 11zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.6 0-7 1.3-7 3.8V19h7v-2.2c0-1.4.6-2.6 1.7-3.6A11 11 0 0 0 8 13zm8 0c-2.8 0-8 1.4-8 4.2V19h16v-1.8c0-2.8-5.2-4.2-8-4.2z',
+  check: 'M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11-11-1.4-1.4z',
+  chart: 'M4 13h7V4H4zm0 7h7v-5H4zm9 0h7v-9h-7zm0-16v5h7V4z',
+  scan: 'M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4zM8 8h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm5 0h3v3h-3z',
+};
+
+const initials = (n?: string) => (n || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { me, loading, events, event, setEventId, delegates, online } = useData();
+  const [drawer, setDrawer] = useState(false);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => { setDrawer(false); setMenu(false); }, [path]);
   const pending = delegates.filter((d) => d.status === 'pending').length;
   const on = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
+  const signOut = async () => { await supabaseBrowser().auth.signOut(); location.href = '/login'; };
 
   if (!loading && !me) {
     return (
       <main className="login"><div className="login-card">
-        <h1>No organizer access</h1>
+        <Logo height={44} />
+        <h1 style={{ marginTop: 18 }}>No organizer access</h1>
         <p className="sub">This account isn’t on the Delegate Boarding organizer list. Ask an event admin to add you.</p>
-        <button className="ghost wide" onClick={async () => { await supabaseBrowser().auth.signOut(); location.href = '/login'; }}>Sign out</button>
+        <button className="ghost wide" onClick={signOut}>Sign out</button>
       </div></main>
     );
   }
 
   return (
-    <>
-      <header className="top">
-        <div className="bar">
-          <Link href="/" className="brand"><i /><span className="long">Delegate </span>Boarding</Link>
-          {events.length > 0 && (
-            <select aria-label="Event" value={event?.id || ''} onChange={(e) => setEventId(e.target.value)}>
-              {events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-            </select>
+    <div className={`app ${drawer ? 'drawer-open' : ''}`}>
+      <header className="hdr">
+        <button className="icon-btn hamb" aria-label="Open menu" onClick={() => setDrawer(true)}><Svg d={I.menu} size={28} /></button>
+        <Link href="/" className="hdr-logo" aria-label="Delegate Boarding home"><Logo height={34} /></Link>
+        {events.length > 0 && (
+          <select className="hdr-event" aria-label="Event" value={event?.id || ''} onChange={(e) => setEventId(e.target.value)}>
+            {events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </select>
+        )}
+        <Link href="/approvals" className="icon-btn bell" aria-label={`${pending} pending approvals`}>
+          <Svg d={I.bell} size={28} />{pending > 0 && <em>{pending > 99 ? '99+' : pending}</em>}
+        </Link>
+        <span className="hdr-sep" />
+        <div className="avatar-wrap">
+          <button className="avatar" aria-label="Account" onClick={() => setMenu(!menu)}>{initials(me?.name)}</button>
+          {menu && (
+            <div className="acct">
+              <b>{me?.name}</b><div className="small">{me?.email}</div>
+              <div className="small" style={{ margin: '6px 0 10px' }}>{me?.can_approve ? 'Approver · Check-in' : 'Check-in staff'}</div>
+              <button className="ghost sm wide" onClick={signOut}>Sign out</button>
+            </div>
           )}
-          <span className="me small">{me?.name}{me?.can_approve ? ' · approver' : ''}</span>
-          <button className="ghost sm" onClick={async () => { await supabaseBrowser().auth.signOut(); location.href = '/login'; }}>Sign out</button>
         </div>
-        <nav className="nav-top scroll">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={on(n.href) ? 'on' : ''}>
-              {n.label}{n.href === '/approvals' && pending > 0 && <span className="n">{pending}</span>}
+      </header>
+
+      <aside className="drawer" aria-label="Menu">
+        <div className="drawer-top"><Logo height={34} /><button className="icon-btn close" aria-label="Close menu" onClick={() => setDrawer(false)}>×</button></div>
+        <nav>
+          {MENU.map((m) => (
+            <Link key={m.href} href={m.href} className={on(m.href) ? 'on' : ''}>
+              <AppIcon name={m.icon} size={34} /><span>{m.label}</span>
+              {m.href === '/approvals' && pending > 0 && <em>{pending}</em>}
             </Link>
           ))}
         </nav>
-      </header>
+      </aside>
+      <div className="scrim" onClick={() => setDrawer(false)} />
+
       {!online && <div className="banner">Reconnecting… scans still save; the dashboard catches up when the connection returns.</div>}
-      <main className="main">{loading ? <div className="empty">Loading…</div> : children}</main>
-      <nav className="nav-bottom" aria-label="Main">
-        {NAV.filter((n) => !n.desk).map((n) => (
-          <Link key={n.href} href={n.href} className={on(n.href) ? 'on' : ''}>
-            <Icon d={n.icon} /><span>{n.label}</span>
-            {n.href === '/approvals' && pending > 0 && <em>{pending}</em>}
-          </Link>
-        ))}
-        <Link href="/more" className={['/invite', '/reminders', '/desks', '/event', '/more'].some((h) => path.startsWith(h)) ? 'on' : ''}>
-          <Icon d="M6 10a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm12 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm-6 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2z" /><span>More</span>
-        </Link>
+      <main className="main">
+        {loading ? <div className="empty">Loading…</div> : children}
+        <footer className="foot">© {new Date().getFullYear()} Team Computers Pvt. Ltd. &nbsp;|&nbsp; All rights reserved.</footer>
+      </main>
+
+      <nav className="tabbar" aria-label="Main">
+        <Link href="/" className={on('/') ? 'on' : ''}><Svg d={I.home} /><span>Home</span></Link>
+        <Link href="/dashboard" className={on('/dashboard') ? 'on' : ''}><Svg d={I.chart} /><span>Dashboard</span></Link>
+        <Link href="/scan" className="fab" aria-label="Scan"><Svg d={I.scan} size={30} /></Link>
+        <Link href="/delegates" className={on('/delegates') ? 'on' : ''}><Svg d={I.people} /><span>Delegates</span></Link>
+        <Link href="/approvals" className={on('/approvals') ? 'on' : ''}><Svg d={I.check} /><span>Approvals</span>{pending > 0 && <em>{pending}</em>}</Link>
       </nav>
       <BrowserPrinter />
-    </>
+    </div>
   );
 }
 
@@ -77,11 +115,10 @@ export function MoreMenu() {
   return (
     <section className="band">
       <h1>More</h1>
-      <div className="more">
-        {NAV.filter((n) => n.desk).map((n) => (
-          <Link key={n.href} href={n.href} className="card more-item"><Icon d={n.icon} /><b>{n.label}</b></Link>
+      <div className="tiles">
+        {MENU.slice(5).map((m) => (
+          <Link key={m.href} href={m.href} className="tile"><span className="tile-ic"><AppIcon name={m.icon} /></span><span className="tile-label">{m.label}</span></Link>
         ))}
-        <Link href="/kiosk" className="card more-item"><Icon d="M4 4h16v12H4zm6 14h4v2h-4z" /><b>Self-service kiosk</b></Link>
       </div>
     </section>
   );
