@@ -147,3 +147,12 @@ export function waLink(phone: string, text: string) {
   if (n.length === 10) n = `91${n}`;
   return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
 }
+
+/** USB scanners set to another keyboard language type "-" as "/" or "_" and can shift digits ("5" → "%").
+ *  Pass codes are only letters, digits and "-", so map those slips back before looking the code up. */
+export function cleanScan(raw: string): string {
+  const shifted: Record<string, string> = { '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0' };
+  return String(raw || '').trim().toUpperCase()
+    .replace(/[!@#$%^&*()]/g, (c) => shifted[c])
+    .replace(/[\/_ß?]/g, '-').replace(/[^A-Z0-9-]/g, '');
+}

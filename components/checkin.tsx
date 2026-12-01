@@ -1,4 +1,5 @@
 'use client';
+import { cleanScan } from '@/lib/format';
 import { PeriPagePrintButton } from './PeriPage';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -17,7 +18,7 @@ export function useCheckIn() {
     if (busy.current || !event) return null;
     busy.current = true;
     try {
-      const { data, error } = await supabaseBrowser().rpc('check_in', { p_qr: code, p_method: method, p_desk: deskId });
+      const { data, error } = await supabaseBrowser().rpc('check_in', { p_qr: cleanScan(code), p_method: method, p_desk: deskId });
       if (error) return { kind: 'bad', title: 'Could not check in', line: error.message, at: Date.now() };
       const r = data as CheckInResult;
       if (r.result === 'not_found') return { kind: 'bad', title: 'QR not recognised', line: 'This code is not a pass for this event.', at: Date.now() };

@@ -1,4 +1,5 @@
 'use client';
+import { cleanScan } from '@/lib/format';
 import { use, useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { CameraScanner } from '@/components/Scanner';
@@ -24,7 +25,7 @@ export default function ScannerLink({ params }: { params: Promise<{ token: strin
   useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const scan = async (qr: string) => {
-    const { data, error } = await sb.rpc('check_in_by_link', { p_token: token, p_qr: qr });
+    const { data, error } = await sb.rpc('check_in_by_link', { p_token: token, p_qr: cleanScan(qr) });
     if (error) { setRes({ kind: 'bad', title: error.message, at: Date.now() }); return; }
     const r = data as { result: string; delegate?: P };
     if (r.result === 'checked_in') setRes({ kind: 'ok', title: 'Checked In', who: r.delegate, at: Date.now() });
