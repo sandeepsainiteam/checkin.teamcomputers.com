@@ -1,7 +1,7 @@
 /**
- * Badge as a picture for PeriPage-style thermal printers (phone app share sheet, or direct from a laptop).
- * 2" × 1.5" is a 4:3 shape; it is drawn at the printer's head width: 384 px (A6) → 384 × 288, 576 px (A6+) → 576 × 432.
- * Same rules as the printed badge: name larger and bold on top, company smaller and bold below, centred, never clipped.
+ * Badge as a picture for PeriPage-style thermal printers (phone app share sheet, or direct from a laptop),
+ * drawn at the printer's head width (384 px A6, 576 px A6+). Name larger and bold on top, company smaller and bold
+ * below, centred, never clipped; compact height so a roll gives more badges.
  */
 
 function lines(ctx: CanvasRenderingContext2D, text: string, size: number, maxW: number, maxLines: number): string[] | null {
@@ -28,22 +28,27 @@ function fitBlock(ctx: CanvasRenderingContext2D, text: string, max: number, min:
 }
 
 export function badgeCanvas(name: string, company: string, width = 384): HTMLCanvasElement {
-  const W = width, H = Math.round(width * 0.75), k = width / 384, PAD = Math.round(18 * k);
+  // Compact sticker: name on one line when it fits (two only for very long names), company on one line,
+  // and the height follows the text instead of a fixed 4:3 shape, so little paper is wasted.
+  const W = width, k = width / 384, PAD = Math.round(16 * k), maxW = W - PAD * 2;
+  const probe = document.createElement('canvas').getContext('2d')!;
+  const fit1 = (t: string, max: number, min: number) => { for (let s = max; s >= min; s -= 1) { const l = lines(probe, t, s, maxW, 1); if (l) return { size: s, lines: l }; } return null; };
+  const n = fit1(name || ' ', Math.round(60 * k), Math.round(34 * k)) || fitBlock(probe, name || ' ', Math.round(44 * k), Math.round(22 * k), 2, maxW);
+  const coMax = Math.min(Math.round(34 * k), n.size - Math.round(8 * k));
+  const co = company ? (fit1(company, coMax, Math.round(18 * k)) || fitBlock(probe, company, coMax, Math.round(16 * k), 2, maxW)) : { size: 0, lines: [] as string[] };
+  const nh = n.lines.length * n.size * 1.12, ch = co.lines.length * co.size * 1.18, gap = company ? Math.round(n.size * 0.3) : 0;
+  const H = Math.ceil(PAD + nh + gap + ch + PAD);
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  const maxW = W - PAD * 2;
-  const n = fitBlock(ctx, name || ' ', Math.round(64 * k), Math.round(22 * k), 2, maxW);
-  const co = fitBlock(ctx, company || '', Math.min(Math.round(36 * k), n.size - Math.round(8 * k)), Math.round(16 * k), 2, maxW);
-  const nh = n.lines.length * n.size * 1.1, ch = company ? co.lines.length * co.size * 1.15 : 0, gap = company ? n.size * 0.35 : 0;
-  let y = (H - (nh + gap + ch)) / 2;
+  let y = PAD;
   ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.font = `800 ${n.size}px Lexend, "Segoe UI", Arial, sans-serif`;
-  for (const l of n.lines) { ctx.fillText(l, W / 2, y); y += n.size * 1.1; }
+  for (const l of n.lines) { ctx.fillText(l, W / 2, y); y += n.size * 1.12; }
   y += gap;
   ctx.font = `700 ${co.size}px Lexend, "Segoe UI", Arial, sans-serif`;
-  for (const l of company ? co.lines : []) { ctx.fillText(l, W / 2, y); y += co.size * 1.15; }
+  for (const l of co.lines) { ctx.fillText(l, W / 2, y); y += co.size * 1.18; }
   return c;
 }
 
