@@ -26,11 +26,11 @@ export function WalkInDialog({ open, onClose, onDone }: { open: boolean; onClose
         if (r.result === 'checked_in') onDone?.(r.delegate.name);
         onClose();
       }}>
-        <label className="f"><span>Full name *</span><input name="name" required autoComplete="off" /></label>
-        <label className="f"><span>Company *</span><input name="company" required autoComplete="off" /></label>
-        <label className="f"><span>Designation</span><input name="designation" autoComplete="off" /></label>
-        <label className="f"><span>Email</span><input name="email" type="email" autoComplete="off" /></label>
-        <label className="f"><span>Mobile</span><input name="phone" type="tel" autoComplete="off" /></label>
+        <label className="f"><span>Full name *</span><input name="name" required autoComplete="off" placeholder="e.g. Rohan Kapoor" /></label>
+        <label className="f"><span>Company *</span><input name="company" required autoComplete="off" placeholder="e.g. Infosys" /></label>
+        <label className="f"><span>Designation *</span><input name="designation" required autoComplete="off" placeholder="e.g. IT Director" /></label>
+        <label className="f"><span>Email *</span><input name="email" type="email" required autoComplete="off" placeholder="name@company.com" /></label>
+        <label className="f"><span>Mobile *</span><input name="phone" type="tel" required pattern="[+0-9 ]{10,15}" title="Enter a 10-digit mobile number" autoComplete="off" placeholder="10-digit mobile number" /></label>
         <button className="wide" disabled={busy}>{busy ? 'Checking in…' : 'Check in & print badge'}</button>
       </form>
     </Dialog>
