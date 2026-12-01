@@ -7,6 +7,7 @@ import { useData } from './Data';
 import { LEVELS, autoLevel } from '@/lib/level';
 import { useCheckIn } from './checkin';
 import { WaSendButton } from './WaQueue';
+import { PhonePrintButton } from './PhonePrint';
 import { api, Dialog, InChip, JobChip, RegChip, WalkChip } from './ui';
 
 export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: () => void }) {
@@ -62,6 +63,7 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
         {d.checked_in_at && me?.can_checkin && (last?.status === 'failed'
           ? <button onClick={() => queueBadge(d, 'retry')}>Retry print</button>
           : <button className="ghost" onClick={() => queueBadge(d, 'reprint')}>Reprint Badge</button>)}
+        {d.checked_in_at && me?.can_checkin && <PhonePrintButton name={d.name} company={d.company} className="ghost" />}
         {d.source !== 'walkin' && d.status === 'invited' && <button className="ghost sm" onClick={() => copy(registerLink(d))}>Copy registration link</button>}
         {d.qr && d.status === 'approved' && <a className="btn ghost sm" href={passLink(d)} target="_blank" rel="noopener">QR pass</a>}
       </div>
