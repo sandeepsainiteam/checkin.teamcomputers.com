@@ -1,6 +1,6 @@
 'use client';
 import { cleanScan } from '@/lib/format';
-import { PhonePrintButton } from './PhonePrint';
+import { PeriPagePrintButton } from './PeriPage';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import type { CheckInResult, Delegate, PrintJob } from '@/lib/types';
@@ -54,7 +54,7 @@ export function ResultCard({ r, onReprint }: { r: ScanOutcome | null; onReprint?
       {r.sub && <div className="small">{r.sub}</div>}
       {(r.kind === 'ok' || r.kind === 'dup') && r.delegate && (
         <div className="row" style={{ marginTop: 10, gap: 8 }}>
-          <PhonePrintButton name={r.delegate.name} company={r.delegate.company} />
+          <PeriPagePrintButton name={r.delegate.name} company={r.delegate.company} />
           {r.kind === 'dup' && onReprint && <button className="ghost sm" onClick={() => onReprint(r.delegate!)}>Reprint Badge</button>}
         </div>
       )}

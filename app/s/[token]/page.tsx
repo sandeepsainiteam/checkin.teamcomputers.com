@@ -4,7 +4,7 @@ import { use, useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { CameraScanner } from '@/components/Scanner';
 import { Logo } from '@/components/Brand';
-import { shareBadge } from '@/lib/badgeImage';
+import { PeriPageCard, PeriPagePrintButton } from '@/components/PeriPage';
 
 type Ev = { id: string; name: string; event_date: string; start_time: string; end_time: string; venue: string; approved: number; checked_in: number };
 type P = { name: string; company: string; designation?: string; status?: string };
@@ -48,6 +48,7 @@ export default function ScannerLink({ params }: { params: Promise<{ token: strin
       </div>
       <h1 style={{ margin: '6px 0 2px' }}>{ev.name}</h1>
       <p className="small" style={{ marginTop: 0 }}>Point the camera at the delegate’s QR pass.</p>
+      <PeriPageCard />
       <CameraScanner onCode={scan} />
       {res && (
         <div className={`result r-${res.kind}`} aria-live="assertive" style={{ marginTop: 12 }}>
@@ -55,7 +56,7 @@ export default function ScannerLink({ params }: { params: Promise<{ token: strin
           {res.who && <div className="rl"><div className="dl-co">{res.who.company}</div><b>{res.who.name}</b>{res.who.designation ? <div className="small">{res.who.designation}</div> : null}</div>}
           {res.who && res.kind !== 'bad' && (
             <div className="row" style={{ marginTop: 10 }}>
-              <button className="sm" onClick={() => shareBadge(res.who!.name, res.who!.company)}>Print badge (PeriPage)</button>
+              <PeriPagePrintButton name={res.who!.name} company={res.who!.company} />
             </div>
           )}
         </div>
