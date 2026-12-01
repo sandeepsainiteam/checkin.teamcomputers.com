@@ -77,6 +77,13 @@ On **Scan & Check-in**, organizers can **Create scanner link** for the event. Op
 scanner, with no sign-in. It can only check in approved delegates of that event and shows name, company and designation (never
 email or phone). **New link** replaces it; **Switch off** stops it working at once. Database: `005_scanner_link.sql`.
 
+## 5a5. PeriPage badges straight from a laptop
+Pair the PeriPage in Windows (Settings → Bluetooth & devices → Add device → "PeriPage+…", not the "_BLE" entry).
+Open the app in **Chrome or Edge** on that laptop. On **Scan** (or `/printer`, which needs no sign-in) click
+**Connect PeriPage** and pick the printer (or its "Standard Serial over Bluetooth" COM port). Chrome remembers it.
+Badges print only when someone clicks **Print badge (PeriPage)**. If prints come out half-size or garbled,
+switch **Model** between A6+ (576 dots) and A6 (384 dots). Phones keep using the PeriPage app through the share sheet.
+
 ## 5b. WhatsApp without the Business API (tap-to-send)
 
 When `WHATSAPP_TOKEN` is empty, every WhatsApp message (invitation, QR pass, reminders) waits in a **WhatsApp to send** list on Invitations, Approvals and Reminders, and on each delegate. **Send on WhatsApp** opens WhatsApp (phone app or WhatsApp Web) with the message typed in; the organizer presses send and the item is ticked off. Nothing is automated in WhatsApp itself, so the number is never at risk of a ban.

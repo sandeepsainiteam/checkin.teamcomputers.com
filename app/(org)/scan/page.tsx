@@ -1,4 +1,5 @@
 'use client';
+import { PeriPageCard } from '@/components/PeriPage';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useData } from '@/components/Data';
@@ -52,6 +53,7 @@ export default function Scan() {
               : <div className="card"><p style={{ marginTop: 0 }}>Scan the QR with the USB scanner — it types the code and presses Enter.</p><UsbScanner onCode={(c) => scan(c, 'usb')} />
                   </div>}
           </div>
+          <PeriPageCard />
           <div className="sticky-result"><ResultCard r={res} onReprint={(d) => queueBadge(d, 'reprint')} /></div>
 
           <h2 style={{ marginTop: 22 }}>Look up a delegate</h2>
