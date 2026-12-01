@@ -6,6 +6,7 @@ import { CameraScanner, UsbScanner } from '@/components/Scanner';
 import { ResultCard, useCheckIn, type ScanOutcome } from '@/components/checkin';
 import { DelegateDetail } from '@/components/DelegateDetail';
 import { WalkInDialog } from '@/components/WalkIn';
+import { ScanLinkCard } from '@/components/ScanLinkCard';
 import { Badge, InChip, JobChip, RegChip, WalkChip } from '@/components/ui';
 import type { Delegate } from '@/lib/types';
 
@@ -27,7 +28,7 @@ export default function Scan() {
   }, [q, delegates]);
   const lastJob = res?.delegate ? jobs.find((j) => j.delegate_id === res.delegate!.id) : jobs.find((j) => j.desk_id === deskId);
 
-  if (!event) return null;
+  if (!event) return <section className="band"><h1>Check-in</h1><p className="card">There's no event yet. Create one first: <Link href="/event?new">New event</Link>.</p></section>;
   if (!me?.can_checkin) return <section className="band"><p className="card">Check-in is limited to the event-day organizers.</p></section>;
 
   const scan = async (code: string, m: 'camera' | 'usb' | 'lookup') => { const r = await checkIn(code, m); if (r) setRes(r); };
@@ -67,6 +68,7 @@ export default function Scan() {
             {q && !found.length && <p className="small">No delegate matches “{q}”.</p>}
           </div>
           <button className="ghost" style={{ marginTop: 10 }} onClick={() => setWalk(true)}>+ Walk-in registration</button>
+          <ScanLinkCard />
         </div>
 
         <div>

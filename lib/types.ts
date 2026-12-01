@@ -37,6 +37,7 @@ export interface Reminder {
 
 export interface EventRow {
   id: string;
+  scan_token?: string | null;
   name: string;
   event_date: string; // YYYY-MM-DD
   start_time: string; // HH:MM[:SS]
