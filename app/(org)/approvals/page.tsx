@@ -31,9 +31,9 @@ export default function Approvals() {
           <h2>Pending Approval ({pending.length})</h2>
           {pending.length ? pending.map((d) => (
             <div key={d.id} className="card" style={{ marginBottom: 10 }}>
-              <b style={{ fontSize: 17, display: 'block' }}>{d.name}</b>
-              <b className="ap-co">{d.company || '—'}</b>
-              <div>{d.designation}</div>
+              <b className="ap-l">{d.name}</b>
+              <span className="ap-l">{d.designation || '—'}</span>
+              <b className="ap-l">{d.company || '—'}</b>
               <div className="small">{d.email} · {d.phone} · registered {dayClock(d.registered_at, event.tz)}</div>
               {rejectId === d.id ? <div style={{ marginTop: 12 }}><RejectForm d={d} onDone={() => setRejectId(null)} /></div> : (
                 <div className="row" style={{ marginTop: 12 }}>
@@ -49,7 +49,7 @@ export default function Approvals() {
           <table className="stack"><thead><tr><th>Delegate</th><th>Decision</th><th>By</th></tr></thead><tbody>
             {decided.map((d) => (
               <tr key={d.id} className="click" onClick={() => setOpenId(d.id)}>
-                <td><b>{d.name}</b><b className="ap-co" style={{ fontSize: 14 }}>{d.company || '—'}</b></td>
+                <td><b className="ap-s">{d.name}</b><span className="ap-s">{d.designation || '—'}</span><b className="ap-s">{d.company || '—'}</b></td>
                 <td><RegChip d={d} />{d.reason && <div className="small">{d.reason}{d.reason_note ? `: ${d.reason_note}` : ''}</div>}</td>
                 <td>{nameOf(d.decided_by)}<div className="small">{dayClock(d.decided_at, event.tz)}</div></td>
               </tr>
