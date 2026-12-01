@@ -71,6 +71,12 @@ Until the Mailchimp and WhatsApp keys are set, messages are **logged, not sent**
 
 Only add people who have agreed to hear from Team Computers; Mailchimp marks them as subscribed.
 
+## 5a4. Approval confirmations through Mailchimp (from events@teamcomputers.com)
+1. In Vercel set `MAILCHIMP_API_KEY` and `MAILCHIMP_AUDIENCE_ID` (see 5a2). Leave `CONFIRM_VIA_MAILCHIMP` empty for now.
+2. Approve one test delegate once with Mailchimp connected, or run a sync, so the merge fields `PASSURL`, `QRIMG`, `QRCODE`, `CALLINK`, `EVENT`, `EVDATE`, `EVCITY` exist in the audience.
+3. In Mailchimp: **Automations → Create → Build from scratch**. Starting point **Tag added → `Confirmed`**. In the journey settings allow contacts to **re-enter** the journey. Add one action **Send email**, from `events@teamcomputers.com`, subject `Confirmed: *|EVENT|* — your QR pass`. In the body use `*|FNAME|*`, `*|EVENT|*`, `*|EVDATE|*`, `*|EVCITY|*`, the QR image `<img src="*|QRIMG|*" width="240">`, the code `*|QRCODE|*`, and links `*|PASSURL|*` and `*|CALLINK|*`. Turn the journey on.
+4. In Vercel set `CONFIRM_VIA_MAILCHIMP=1` and redeploy. From then on each approval updates the contact and re-applies the `Confirmed` tag; Mailchimp sends the email. WhatsApp confirmations are unchanged. If Mailchimp refuses a contact (for example they unsubscribed earlier) the delegate's message log shows the reason.
+
 ## 5a3. Scanner link (camera check-in without signing in)
 
 On **Scan & Check-in**, organizers can **Create scanner link** for the event. Opening it on any phone goes straight to the camera

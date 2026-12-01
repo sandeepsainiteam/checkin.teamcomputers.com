@@ -1,6 +1,6 @@
 import 'server-only';
 import crypto from 'node:crypto';
-import { eventWhen, longDate, registerLink } from './format';
+import { APP_URL, eventWhen, icsLink, longDate, passLink, registerLink } from './format';
 import type { Delegate, EventRow } from './types';
 
 /**
@@ -13,6 +13,8 @@ export const mailchimpConfigured = () => !!(process.env.MAILCHIMP_API_KEY && pro
 const MERGE_FIELDS: { tag: string; name: string }[] = [
   { tag: 'REGLINK', name: 'Registration link' }, { tag: 'COMPANY', name: 'Company' }, { tag: 'EVENT', name: 'Event' },
   { tag: 'EVDATE', name: 'Event date' }, { tag: 'EVCITY', name: 'Event city' },
+  { tag: 'PASSURL', name: 'QR pass link' }, { tag: 'QRIMG', name: 'QR image link' }, { tag: 'QRCODE', name: 'QR code text' },
+  { tag: 'CALLINK', name: 'Add to calendar link' },
 ];
 
 async function mc(path: string, init: RequestInit = {}) {
@@ -66,4 +68,41 @@ export async function syncInvitees(e: EventRow, list: Delegate[]) {
     }
   }
   return { tag, results: out };
+}
+
+/**
+ * Approval confirmations through a Mailchimp Customer Journey (sent from the audience's verified sender,
+ * e.g. events@teamcomputers.com). On approval the delegate is added/updated with their pass details and the
+ * CONFIRM tag is re-applied; a one-step journey "Tag added: Confirmed → Send email" does the sending.
+ * Turn on with CONFIRM_VIA_MAILCHIMP=1 once that journey is live, so nobody gets two confirmations.
+ */
+export const confirmViaMailchimp = () => mailchimpConfigured() && /^(1|true|on|yes)$/i.test(process.env.CONFIRM_VIA_MAILCHIMP || '');
+export const confirmTag = () => (process.env.MAILCHIMP_CONFIRM_TAG || 'Confirmed').slice(0, 90);
+
+export async function queueConfirmation(e: EventRow, d: Delegate) {
+  if (!d.email || !d.qr) throw new Error('Mailchimp: delegate has no email or QR code');
+  const audience = process.env.MAILCHIMP_AUDIENCE_ID!;
+  await ensureMergeFields(audience);
+  const hash = crypto.createHash('md5').update(d.email.toLowerCase()).digest('hex');
+  const [first, ...rest] = d.name.trim().split(/\s+/);
+  const member = await mc(`lists/${audience}/members/${hash}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      email_address: d.email, status_if_new: 'subscribed',
+      merge_fields: {
+        FNAME: first || '', LNAME: rest.join(' '), COMPANY: d.company || '',
+        EVENT: e.name, EVDATE: `${longDate(e.event_date)}, ${eventWhen(e)}`, EVCITY: e.venue || '',
+        PASSURL: passLink(d), QRIMG: `${APP_URL}/api/qr/${d.token}`, QRCODE: d.qr, CALLINK: icsLink(d),
+      },
+    }),
+  });
+  if (member?.status && member.status !== 'subscribed') {
+    throw new Error(`Mailchimp: ${d.email} is "${member.status}" in the audience, so the journey can't email them`);
+  }
+  const tag = confirmTag();
+  const tagsPath = `lists/${audience}/members/${hash}/tags`;
+  // Remove then re-add, so a delegate confirmed for an earlier event enters the journey again.
+  await mc(tagsPath, { method: 'POST', body: JSON.stringify({ tags: [{ name: tag, status: 'inactive' }] }) });
+  await mc(tagsPath, { method: 'POST', body: JSON.stringify({ tags: [{ name: tag, status: 'active' }, { name: eventTag(e), status: 'active' }] }) });
+  return { tag };
 }
