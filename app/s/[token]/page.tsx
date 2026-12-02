@@ -1,8 +1,8 @@
 'use client';
 import { cleanScan } from '@/lib/format';
-import { use, useCallback, useEffect, useState } from 'react';
+import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { CameraScanner } from '@/components/Scanner';
+import { CameraScanner, scanKeys } from '@/components/Scanner';
 import { Logo } from '@/components/Brand';
 import { PeriPageCard, PeriPagePrintButton } from '@/components/PeriPage';
 
@@ -16,7 +16,7 @@ export default function ScannerLink({ params }: { params: Promise<{ token: strin
   const sb = supabaseBrowser();
   const [ev, setEv] = useState<Ev | null | undefined>(undefined);
   const [res, setRes] = useState<Res | null>(null);
-  const [code, setCode] = useState('');
+  const codeRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     const { data } = await sb.rpc('scan_event', { p_token: token });
@@ -31,9 +31,12 @@ export default function ScannerLink({ params }: { params: Promise<{ token: strin
     if (r.result === 'checked_in') setRes({ kind: 'ok', title: 'Checked In', who: r.delegate, at: Date.now() });
     else if (r.result === 'already') setRes({ kind: 'dup', title: 'Already Checked In', who: r.delegate, at: Date.now() });
     else if (r.result === 'not_approved') setRes({ kind: 'bad', title: `Not approved (${r.delegate?.status})`, who: r.delegate, at: Date.now() });
-    else setRes({ kind: 'bad', title: 'QR not recognised for this event', at: Date.now() });
+    else setRes({ kind: 'bad', title: `QR not recognised for this event (scanner read: ${cleanScan(qr) || '—'})`, at: Date.now() });
     load();
   };
+  const scanRef = useRef(scan);
+  scanRef.current = scan;
+  const keys = useMemo(() => scanKeys((c) => scanRef.current(c)), []);
 
   if (ev === undefined) return <main className="login"><div className="login-card"><p className="sub">Opening scanner…</p></div></main>;
   if (ev === null) return (
@@ -61,10 +64,10 @@ export default function ScannerLink({ params }: { params: Promise<{ token: strin
           )}
         </div>
       )}
-      <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) { scan(code.trim()); setCode(''); } }} style={{ marginTop: 16 }}>
-        <label className="small">Or type the code under the QR</label>
+      <form onSubmit={(e) => { e.preventDefault(); const el = codeRef.current; const v = (el?.value || '').trim(); if (v) { scan(v); if (el) el.value = ''; } }} style={{ marginTop: 16 }}>
+        <label className="small">Scan with the USB scanner, or type the code under the QR</label>
         <div className="row" style={{ gap: 8 }}>
-          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="TC-XXXXXX-XXXXXXXX" autoCapitalize="characters" />
+          <input ref={codeRef} autoFocus autoComplete="off" placeholder="Waiting for scan…" autoCapitalize="characters" style={{ textTransform: 'uppercase' }} {...keys} />
           <button className="sm">Check in</button>
         </div>
       </form>

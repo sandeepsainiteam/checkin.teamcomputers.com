@@ -1,4 +1,5 @@
 'use client';
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 
@@ -116,13 +117,24 @@ export function UsbScanner({ onCode, keepFocus }: { onCode: (code: string) => vo
       inputMode="none"
       placeholder="Waiting for scan…"
       aria-label="Scanner input"
-      onKeyDown={(e) => {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
-        const v = e.currentTarget.value.trim();
-        e.currentTarget.value = '';
-        if (v) onCode(v);
-      }}
+      {...scanKeys(onCode)}
     />
   );
+}
+
+/**
+ * Some USB scanners press Enter in the middle of a code (e.g. "TC/dn3V/" Enter "yz44z2"). Treat Enter as
+ * "maybe done": the code is sent only after 300 ms without more typing, so split codes are joined back up.
+ * Scanners type far faster than that; for a person typing, the wait is not noticeable.
+ */
+export function scanKeys(onCode: (code: string) => void) {
+  let t: ReturnType<typeof setTimeout> | null = null;
+  const arm = (el: HTMLInputElement) => {
+    if (t) clearTimeout(t);
+    t = setTimeout(() => { t = null; const v = el.value.trim(); el.value = ''; el.dispatchEvent(new Event('scan-sent')); if (v) onCode(v); }, 300);
+  };
+  return {
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.preventDefault(); arm(e.currentTarget); } },
+    onInput: (e: React.FormEvent<HTMLInputElement>) => { if (t) arm(e.currentTarget); },
+  };
 }
