@@ -6,6 +6,7 @@ import { confirmTag, confirmViaMailchimp, queueConfirmation } from './mailchimp'
 import type { Delegate, EventRow, Reminder } from './types';
 import {
   APP_URL, eventWhen, fill, googleCalendar, icsFile, icsLink, longDate, outlookCalendar, passLink, registerLink, tplOf,
+  placeOf,
 } from './format';
 
 type Channel = 'email' | 'whatsapp';
@@ -140,9 +141,9 @@ export async function sendConfirmation(e: EventRow, d: Delegate) {
     catch (err) { r = { status: 'failed', error: (err as Error).message }; }
     out.push(await log(e, d, 'confirmation', 'email', d.email, note, r));
   } else if (d.email) {
-    const text = `Dear ${d.name},\n\nYour place at ${e.name} is confirmed.\n\nDate: ${when}\nVenue: ${e.venue}\n\nShow the QR code below at the check-in desk; your badge prints automatically.\nYour pass online: ${passLink(d)}\n\nAdd to calendar: ${googleCalendar(e)}\n\nSee you there,\nTeam Computers Events`;
+    const text = `Dear ${d.name},\n\nThank you for registering for ${e.name} hosted by Team Computers${e.partner ? ` in partnership with ${e.partner}` : ''}. We are pleased to confirm your registration.\n\nDate: ${when}\nVenue: ${placeOf(e)}\n\nShow the QR code below at the check-in desk; your badge prints automatically.\nYour pass online: ${passLink(d)}\n\nAdd to calendar: ${googleCalendar(e)}\n\nSee you there,\nTeam Computers Events`;
     const html = `<p>Dear ${esc(d.name)},</p><p>Your place at <b>${esc(e.name)}</b> is confirmed.</p>
-<table style="font-size:15px"><tr><td style="color:#666;padding-right:12px">Date</td><td><b>${esc(when)}</b></td></tr><tr><td style="color:#666">City</td><td><b>${esc(e.venue)}</b></td></tr></table>
+<table style="font-size:15px"><tr><td style="color:#666;padding-right:12px">Date</td><td><b>${esc(when)}</b></td></tr><tr><td style="color:#666">Venue</td><td><b>${esc(placeOf(e))}</b></td></tr></table>
 <p style="text-align:center"><img src="cid:qr" alt="Your QR pass" width="240" height="240"><br><code>${esc(d.qr)}</code></p>
 <p>Show this QR code at the check-in desk; your badge prints automatically. <a href="${passLink(d)}">Open your pass</a>.</p>
 <p><a href="${googleCalendar(e)}">Add to Google Calendar</a> · <a href="${outlookCalendar(e)}">Outlook</a> · <a href="${icsLink(d)}">Apple / other (.ics)</a></p>`;
@@ -154,7 +155,7 @@ export async function sendConfirmation(e: EventRow, d: Delegate) {
   }
   if (d.phone) {
     const params = [d.name, e.name, when, e.venue, passLink(d)];
-    out.push(await log(e, d, 'confirmation', 'whatsapp', d.phone, `Hi ${d.name}, your place at *${e.name}* is confirmed.\n${when}, ${e.venue}\n\nShow your QR pass at the check-in desk:\n${passLink(d)}`,
+    out.push(await log(e, d, 'confirmation', 'whatsapp', d.phone, `Hi ${d.name}, your place at *${e.name}* is confirmed.\n${when}, ${placeOf(e)}\n\nShow your QR pass at the check-in desk:\n${passLink(d)}`,
       await sendWhatsApp({ to: d.phone, template: process.env.WA_TPL_CONFIRM || 'registration_confirmed', params, headerImage: `${APP_URL}/api/qr/${d.token}` })));
   }
   return out;
@@ -166,7 +167,7 @@ export async function sendReminder(e: EventRow, d: Delegate, key: 't2' | 'day', 
   const text = fill(r.text, e, d);
   const kind = key === 't2' ? 'reminder_t2' : 'reminder_day';
   if (r.email && d.email) {
-    const html = `<p>${textToHtml(text)}</p><p style="text-align:center"><img src="cid:qr" alt="Your QR pass" width="220" height="220"><br><code>${esc(d.qr)}</code></p><p><b>${esc(longDate(e.event_date))}</b>, ${esc(eventWhen(e))}<br>${esc(e.venue)}</p>`;
+    const html = `<p>${textToHtml(text)}</p><p style="text-align:center"><img src="cid:qr" alt="Your QR pass" width="220" height="220"><br><code>${esc(d.qr)}</code></p><p><b>${esc(longDate(e.event_date))}</b>, ${esc(eventWhen(e))}<br>${esc(placeOf(e))}</p>`;
     out.push(await log(e, d, kind, 'email', d.email, text, await sendEmail({
       to: d.email, subject: key === 't2' ? `In two days: ${e.name}` : `Today: ${e.name}`, text, html,
       images: [{ name: 'qr', type: 'image/png', content: await qrPng(d.qr) }],

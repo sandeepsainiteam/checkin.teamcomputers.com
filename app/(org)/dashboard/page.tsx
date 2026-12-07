@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useData } from '@/components/Data';
 import { DelegateDetail } from '@/components/DelegateDetail';
 import { Empty } from '@/components/ui';
-import { clock, eventWhen, longDate } from '@/lib/format';
+import { clock, eventWhen, longDate, placeOf } from '@/lib/format';
 import { LEVELS, levelOf } from '@/lib/level';
 
 const SEG = [
@@ -99,7 +99,7 @@ export default function Dashboard() {
           <div>
             <div className="dh-kick">Live attendance</div>
             <div className="dh-ev">{event.name}</div>
-            <div className="dh-sub">{longDate(event.event_date)} · {eventWhen(event)} · {event.venue || 'City to be set'}</div>
+            <div className="dh-sub">{longDate(event.event_date)} · {eventWhen(event)} · {placeOf(event) || 'City to be set'}</div>
           </div>
           <span className="dh-live"><i />Live</span>
         </div>

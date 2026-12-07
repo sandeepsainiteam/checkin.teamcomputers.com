@@ -44,6 +44,10 @@ export interface EventRow {
   end_time: string;
   tz: string;
   venue: string;
+  /** Venue name, e.g. "Taj MG Road, Bengaluru" (migration 006). `venue` is the city. */
+  place?: string;
+  /** Partner, e.g. "Cisco": emails say "in partnership with …" (migration 006). */
+  partner?: string;
   fields: { designation?: boolean; city?: boolean; diet?: boolean };
   tpl: Partial<Templates>;
   rem: { t2?: Reminder; day?: Reminder };

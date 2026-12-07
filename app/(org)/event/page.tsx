@@ -14,7 +14,7 @@ export default function EventSetup() {
   const { event, setEventId, reload, toast } = useData();
   const router = useRouter();
   const [isNew, setIsNew] = useState(false);
-  const blank: Partial<EventRow> = { name: '', event_date: '', start_time: '10:00', end_time: '17:00', tz: 'Asia/Kolkata', venue: '', fields: { designation: true } };
+  const blank: Partial<EventRow> = { name: '', event_date: '', start_time: '10:00', end_time: '17:00', tz: 'Asia/Kolkata', venue: '', place: '', partner: '', fields: { designation: true } };
   const [f, setF] = useState<Partial<EventRow>>(blank);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function EventSetup() {
   const save = async () => {
     const sb = supabaseBrowser();
     // Every event runs on India Standard Time; registration fields keep their defaults.
-    const row = { name: f.name, event_date: f.event_date, start_time: f.start_time, end_time: f.end_time, tz: 'Asia/Kolkata', venue: f.venue };
+    const row = { name: f.name, event_date: f.event_date, start_time: f.start_time, end_time: f.end_time, tz: 'Asia/Kolkata', venue: f.venue, place: (f.place || '').trim(), partner: (f.partner || '').trim() };
     if (isNew) {
       const { data, error } = await sb.from('events').insert({ ...row, tpl: DEFAULT_TPL, rem: DEFAULT_REM }).select('id').single();
       if (error) return toast(error.message);
@@ -58,6 +58,8 @@ export default function EventSetup() {
           <option value="">Choose a city</option>
           {[...CITIES, ...(f.venue && !CITIES.includes(f.venue) ? [f.venue] : [])].map((c) => <option key={c}>{c}</option>)}
         </select></label>
+        <label className="f"><span>Venue</span><input required value={f.place || ''} placeholder="e.g. Taj MG Road, Bengaluru" onChange={(e) => set({ place: e.target.value })} /></label>
+        <label className="f"><span>Partner (optional)</span><input value={f.partner || ''} placeholder="e.g. Cisco — emails say “in partnership with Cisco”" onChange={(e) => set({ partner: e.target.value })} /></label>
         <div className="grid3">
           <label className="f"><span>Date</span><input type="date" required value={f.event_date || ''} onChange={(e) => set({ event_date: e.target.value })} /></label>
           <label className="f"><span>Starts</span><input type="time" required value={f.start_time || ''} onChange={(e) => set({ start_time: e.target.value })} /></label>

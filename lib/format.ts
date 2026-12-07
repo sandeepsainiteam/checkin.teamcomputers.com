@@ -64,10 +64,13 @@ export const registerLink = (d: Pick<Delegate, 'token'>) => `${APP_URL}/r/${d.to
 export const passLink = (d: Pick<Delegate, 'token'>) => `${APP_URL}/p/${d.token}`;
 export const icsLink = (d: Pick<Delegate, 'token'>) => `${APP_URL}/api/ics/${d.token}`;
 
+/** Venue name + city, e.g. "Taj MG Road, Bengaluru" or just the city when no venue is set. */
+export const placeOf = (e: Pick<EventRow, 'venue'> & { place?: string }) => [e.place, e.venue].filter((x) => x && x.trim()).join(', ');
+
 export function googleCalendar(e: EventRow) {
   const f = (t: string) => `${e.event_date.replace(/-/g, '')}T${hm(t).replace(':', '')}00`;
   const q = new URLSearchParams({
-    action: 'TEMPLATE', text: e.name, dates: `${f(e.start_time)}/${f(e.end_time)}`, ctz: e.tz, location: e.venue,
+    action: 'TEMPLATE', text: e.name, dates: `${f(e.start_time)}/${f(e.end_time)}`, ctz: e.tz, location: placeOf(e),
     details: 'Show your Delegate Boarding QR pass at check-in.',
   });
   return `https://calendar.google.com/calendar/render?${q}`;
@@ -76,7 +79,7 @@ export function googleCalendar(e: EventRow) {
 export function outlookCalendar(e: EventRow) {
   const s = zonedInstant(e.event_date, e.start_time, e.tz).toISOString();
   const en = zonedInstant(e.event_date, e.end_time, e.tz).toISOString();
-  const q = new URLSearchParams({ subject: e.name, startdt: s, enddt: en, location: e.venue, body: 'Show your QR pass at check-in.' });
+  const q = new URLSearchParams({ subject: e.name, startdt: s, enddt: en, location: placeOf(e), body: 'Show your QR pass at check-in.' });
   return `https://outlook.office.com/calendar/0/deeplink/compose?${q}`;
 }
 
@@ -87,7 +90,7 @@ export function icsFile(e: EventRow, d: Delegate) {
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Team Computers//Delegate Boarding//EN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     `UID:${d.id}@delegate-boarding`, `DTSTAMP:${z(new Date())}`,
     `DTSTART:${z(zonedInstant(e.event_date, e.start_time, e.tz))}`, `DTEND:${z(zonedInstant(e.event_date, e.end_time, e.tz))}`,
-    `SUMMARY:${esc(e.name)}`, `LOCATION:${esc(e.venue)}`,
+    `SUMMARY:${esc(e.name)}`, `LOCATION:${esc(placeOf(e))}`,
     `DESCRIPTION:${esc(`Your QR pass: ${passLink(d)}`)}`, `URL:${passLink(d)}`,
     'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR',
@@ -102,7 +105,7 @@ export function fill(text: string, e: EventRow, d?: Partial<Delegate>) {
     event: e.name,
     date: longDate(e.event_date),
     time: eventWhen(e),
-    venue: e.venue,
+    venue: placeOf(e),
     link: d?.token ? registerLink(d as Delegate) : `${APP_URL}/r/…`,
     pass: d?.token ? passLink(d as Delegate) : `${APP_URL}/p/…`,
     calendar: googleCalendar(e),

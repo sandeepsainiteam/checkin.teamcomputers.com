@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { Logo } from '@/components/Brand';
 import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { eventWhen, longDate } from '@/lib/format';
+import { eventWhen, longDate, placeOf } from '@/lib/format';
 import { sendApprovalRequest } from '@/lib/messaging';
 import type { Delegate, EventRow } from '@/lib/types';
 
@@ -51,7 +51,7 @@ export default async function Register({ params }: { params: Promise<{ token: st
       <div className="public-card">
         <div style={{ marginBottom: 14 }}><Logo height={40} /></div>
         <h1>{e.name}</h1>
-        <p className="sub">{longDate(e.event_date)} · {eventWhen(e)}<br />{e.venue}</p>
+        <p className="sub">{longDate(e.event_date)} · {eventWhen(e)}<br />{placeOf(e)}</p>
         {d.status === 'invited' ? (
           <form action={submit.bind(null, token)}>
             {field('name', 'Full name', 'text', d.name)}
