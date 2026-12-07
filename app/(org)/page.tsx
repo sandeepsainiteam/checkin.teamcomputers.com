@@ -45,7 +45,7 @@ export default function Home() {
       });
       setCounts(c);
     });
-  }, [events.length, delegates]);
+  }, [events.length, delegates.length]);
 
   const pending = delegates.filter((d) => d.status === 'pending').length;
   const tiles: Tile[] = [
