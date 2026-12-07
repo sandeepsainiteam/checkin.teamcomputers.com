@@ -5,6 +5,7 @@ import { api, RegChip } from '@/components/ui';
 import { WaQueue } from '@/components/WaQueue';
 import { MailchimpCard } from '@/components/MailchimpCard';
 import { EventTabs } from '@/components/EventTabs';
+import { InviteList } from '@/components/InviteList';
 import { longDate } from '@/lib/format';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { fill, registerLink, tplOf } from '@/lib/format';
@@ -16,12 +17,14 @@ export default function Invite() {
   const [who, setWho] = useState('');
   const [rows, setRows] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  useEffect(() => { setSel(new Set()); }, [event?.id]);
   useEffect(() => { if (event) setT(tplOf(event)); }, [event?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const invitees = useMemo(() => delegates.filter((d) => d.source !== 'walkin'), [delegates]);
   if (!event || !t) return null;
   const notSent = invitees.filter((d) => d.status === 'invited' && !d.invited_at).length;
-  const sample = invitees.find((d) => d.id === who) || invitees[0] || { name: 'Ritu Sharma', company: 'Example Ltd', token: '' };
+  const sample = invitees.find((d) => d.id === who) || invitees.find((d) => sel.has(d.id)) || invitees[0] || { name: 'Ritu Sharma', company: 'Example Ltd', token: '' };
   const set = (p: Partial<Templates>) => setT({ ...t, ...p });
   const save = async () => { const { error } = await supabaseBrowser().from('events').update({ tpl: t }).eq('id', event.id); if (error) throw error; };
 
@@ -43,11 +46,11 @@ export default function Invite() {
     setRows(''); toast(`${list.length} invitee(s) added`); reload();
   };
 
-  const send = async (mode: 'new' | 'all') => {
+  const send = async (mode: 'new' | 'all' | 'ids') => {
     setBusy(true);
     try {
       await save();
-      const r = await api<{ delegates: number; sent: number; failed: number; logged: number }>('/api/invite', { eventId: event.id, mode });
+      const r = await api<{ delegates: number; sent: number; failed: number; logged: number }>('/api/invite', { eventId: event.id, mode, ids: [...sel] });
       toast(`${r.delegates} delegate(s): ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ''}${r.logged ? `, ${r.logged} waiting (WhatsApp: tap Send below)` : ''}`);
     } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
   };
@@ -77,20 +80,7 @@ export default function Invite() {
             <button className="ghost" onClick={() => save().then(() => toast('Copy saved'), (e) => toast(e.message))}>Save copy</button>
           </div>
 
-          <h2>Invitees</h2>
-          <p className="small">{invitees.length} on the list · {notSent} not yet invited</p>
-          <details className="card" style={{ marginBottom: 12 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 32 }}>Add invitees</summary>
-            <p className="small">One per line: Name, Email, Phone, Company, Designation. You can paste rows straight from Excel saved as CSV.</p>
-            <textarea value={rows} onChange={(e) => setRows(e.target.value)} placeholder="Ritu Sharma, ritu@example.com, +91 98100 00000, Example Ltd, CIO" />
-            <button style={{ marginTop: 8 }} onClick={importRows}>Add to list</button>
-          </details>
-          <table className="stack"><tbody>
-            {invitees.slice(0, 100).map((d) => (
-              <tr key={d.id}><td><b>{d.name}</b><div className="small">{d.company}</div></td><td><RegChip d={d} />{d.status === 'invited' && !d.invited_at && <span className="small">not sent</span>}</td>
-                <td><button className="ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(registerLink(d)); toast('Link copied'); } catch { toast(registerLink(d)); } }}>Copy link</button></td></tr>
-            ))}
-          </tbody></table>
+          <InviteList invitees={invitees} selected={sel} setSelected={setSel} />
         </div>
 
         <div>
@@ -101,9 +91,10 @@ export default function Invite() {
           {t.channels.email && <div className="msg"><div className="hd">Email · To: {(sample as { email?: string }).email || 'delegate@example.com'}<br /><b style={{ color: 'var(--ink)' }}>{fill(t.subject, event, sample)}</b></div>{img}<div className="bd">{fill(t.email, event, sample)}</div></div>}
           {t.channels.wa && <div className="wa"><div className="small" style={{ marginBottom: 6 }}>WhatsApp</div><div className="bub">{img}{fill(t.wa, event, sample)}</div></div>}
           <div className="row" style={{ marginTop: 16 }}>
-            <button disabled={busy || !notSent} onClick={() => send('new')}>{busy ? 'Sending…' : `Send to ${notSent} not yet invited`}</button>
-            <button className="ghost" disabled={busy} onClick={() => send('all')}>Resend to all invited</button>
+            <button disabled={busy || !sel.size} onClick={() => send('ids')}>{busy ? 'Sending…' : `Send invite to ${sel.size} selected`}</button>
           </div>
+          {(() => { const noEmail = invitees.filter((d) => sel.has(d.id) && !d.email).length; return t.channels.email && noEmail ? <p className="warn-line">{noEmail} selected {noEmail === 1 ? 'person has' : 'people have'} no email, so they won&apos;t get the invitation email.</p> : null; })()}
+          {sel.size > 0 && [...sel].some((id) => invitees.find((d) => d.id === id)?.status !== 'invited') && <p className="small">Only people still marked Invited are sent the invitation; registered people are skipped.</p>}
         </div>
       </div>
     </section>

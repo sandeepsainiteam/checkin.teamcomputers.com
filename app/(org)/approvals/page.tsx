@@ -5,6 +5,7 @@ import { DelegateDetail, RejectForm } from '@/components/DelegateDetail';
 import { api, Empty, RegChip } from '@/components/ui';
 import { WaQueue } from '@/components/WaQueue';
 import { EventTabs } from '@/components/EventTabs';
+import { RegistrationSheets } from '@/components/RegistrationSheets';
 import { levelOf } from '@/lib/level';
 import { dayClock, nameOf } from '@/lib/format';
 
@@ -28,6 +29,7 @@ export default function Approvals() {
       <h1>Approvals</h1>
       <EventTabs kind="pending" />
       <p className="sub">Either approver can decide; the first decision is final.{!me?.can_approve && ' You can view only.'}</p>
+      <RegistrationSheets />
       <WaQueue kinds={['confirmation']} />
       <div className="grid2">
         <div>
