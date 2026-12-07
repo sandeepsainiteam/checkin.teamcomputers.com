@@ -6,6 +6,7 @@ import { useData } from './Data';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { BrowserPrinter } from './checkin';
 import { AppIcon, Logo, type IconName } from './Brand';
+import { CheckinBanner } from './CheckinBanner';
 
 const MENU: { href: string; label: string; icon: IconName }[] = [
   { href: '/', label: 'Home', icon: 'calendar' },
@@ -95,6 +96,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {!online && <div className="banner">Reconnecting… scans still save; the dashboard catches up when the connection returns.</div>}
       <main className="main">
         {loading ? <div className="empty">Loading…</div> : children}
+        <CheckinBanner />
         <footer className="foot">© {new Date().getFullYear()} Team Computers Pvt. Ltd. &nbsp;|&nbsp; All rights reserved.</footer>
       </main>
 
