@@ -330,3 +330,14 @@ button.dstat:hover{transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(
 @media(max-width:600px){.bp-main{padding:20px 20px 18px}.bp-fields{gap:4px 18px}.bp-fields dd{font-size:14px}.bp-actions .btn{flex:1 1 140px}}
 .home .tiles>*{animation:dUp .45s cubic-bezier(.2,.8,.2,1) both}
 .tile:active{transform:scale(.95)}
+
+/* event tabs, as in the claude.ai version */
+.evtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:2px 2px 10px;margin:4px 0 6px}
+.evtab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:10px 14px;border-radius:14px;background:#fff;color:var(--ink,#14284b);border:1.5px solid var(--line,#e4e8f0);white-space:normal;text-align:left;font-weight:400;min-height:0}
+.evtab small{font-size:12px;color:var(--sl,#5d6b82);font-weight:600}.evtab b{font-size:15px;line-height:1.3}.evtab i{font-style:normal;font-size:12px;font-weight:700;color:#c2410c}.evtab em{font-style:normal;font-size:12px;color:var(--sl,#5d6b82)}
+.evtab.on{background:var(--navy,#13306b);border-color:var(--navy,#13306b);color:#fff}.evtab.on small,.evtab.on em{color:#c9d6f2}.evtab.on i{color:#ffd84a}
+.inv-for{margin:12px 0 14px;padding:12px 16px;border-radius:14px;background:#e8f6f4;color:#0f5f63;font-size:15px}.inv-for b{color:#0b4a4d}.inv-for span{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.linkname{background:none;border:0;padding:0;min-height:0;color:inherit;text-align:left;cursor:pointer;white-space:normal;font-weight:inherit;display:block}.linkname:hover b{text-decoration:underline}
+.warn-line{margin-top:8px;color:#b45309;background:#fff7ed;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.rc-list{list-style:none;margin:0;padding:0;border:1.5px solid var(--line,#e4e8f0);border-radius:14px;background:#fff}.rc-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line,#e4e8f0)}.rc-list li:first-child{border-top:0}.rc-who{flex:1;min-width:0;display:flex;flex-direction:column}.rc-who b{font-size:15px}
+.dl-act{margin-top:10px}.dl-act button{min-height:40px;padding:6px 16px}

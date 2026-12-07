@@ -56,8 +56,6 @@ export default function Home() {
     { label: 'Invitations', icon: 'invite', href: '/invite' },
     { label: 'Reminders', icon: 'remind', href: '/reminders' },
     { label: 'Walk-in', icon: 'walkin', action: 'walkin', staff: true },
-    { label: 'Badges & Printers', icon: 'printer', href: '/desks' },
-    { label: 'Google Sheet', icon: 'sheet', href: '/event#sheet' },
     { label: 'New Event', icon: 'calendar', href: '/event?new=1' },
   ];
   const first = (me?.name || '').split(' ')[0];
