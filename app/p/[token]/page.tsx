@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import QRCode from 'qrcode';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { clock, eventWhen, googleCalendar, longDate, outlookCalendar } from '@/lib/format';
+import { clock, eventWhen, googleCalendar, longDate, outlookCalendar, placeOf } from '@/lib/format';
 import type { Delegate, EventRow } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +29,7 @@ export default async function Pass({ params }: { params: Promise<{ token: string
           <dl className="kv">
             <dt>Date</dt><dd>{longDate(e.event_date)}</dd>
             <dt>Time</dt><dd>{eventWhen(e)}</dd>
-            <dt>City</dt><dd>{e.venue}</dd>
+            <dt>Venue</dt><dd>{placeOf(e)}</dd>
           </dl>
           <div className="row">
             <a className="btn" href={googleCalendar(e)} target="_blank" rel="noopener">Add to Google Calendar</a>
