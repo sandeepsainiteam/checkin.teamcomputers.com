@@ -4,6 +4,8 @@ import { useData } from '@/components/Data';
 import { api, RegChip } from '@/components/ui';
 import { WaQueue } from '@/components/WaQueue';
 import { MailchimpCard } from '@/components/MailchimpCard';
+import { EventTabs } from '@/components/EventTabs';
+import { longDate } from '@/lib/format';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { fill, registerLink, tplOf } from '@/lib/format';
 import type { Templates } from '@/lib/types';
@@ -54,6 +56,8 @@ export default function Invite() {
   return (
     <section className="band">
       <h1>Invitations</h1>
+      <EventTabs kind="invited" />
+      <div className="inv-for">Inviting people to <b>{event.name}</b><span>{longDate(event.event_date)}{event.venue ? ` · ${event.venue}` : ''}</span></div>
       <p className="sub">Write once, preview per channel, send personal registration links. Placeholders: {'{{name}} {{company}} {{event}} {{date}} {{time}} {{venue}} {{link}}'}</p>
       <WaQueue />
       <MailchimpCard waiting={invitees.filter((d) => d.status === 'invited' && d.email).length} />

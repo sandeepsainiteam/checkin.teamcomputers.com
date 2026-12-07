@@ -37,7 +37,7 @@ export function PeriPageCard() {
 }
 
 /** One button for every device: prints straight to a connected PeriPage on a laptop, otherwise hands the picture to the phone's PeriPage app. */
-export function PeriPagePrintButton({ name, company, className = 'sm' }: { name: string; company: string; className?: string }) {
+export function PeriPagePrintButton({ name, company, className = 'sm', label = 'Print badge (PeriPage)' }: { name: string; company: string; className?: string; label?: string }) {
   const [msg, toast] = useState('');
   const [busy, setBusy] = useState(false);
   return (
@@ -56,7 +56,7 @@ export function PeriPagePrintButton({ name, company, className = 'sm' }: { name:
       }
       const r = await shareBadge(name, company, pp.MODELS[pp.getModel()].width);
       if (r === 'saved') toast('Badge saved as a picture. Open the PeriPage app → Picture, choose it and print.');
-    }}>{busy ? 'Printing…' : 'Print badge (PeriPage)'}</button>
+    }}>{busy ? 'Printing…' : label}</button>
     {msg && <span className="small" role="status">{msg}</span>}
     </span>
   );

@@ -8,6 +8,7 @@ import { ResultCard, useCheckIn, type ScanOutcome } from '@/components/checkin';
 import { DelegateDetail } from '@/components/DelegateDetail';
 import { WalkInDialog } from '@/components/WalkIn';
 import { ScanLinkCard } from '@/components/ScanLinkCard';
+import { RecentCheckins } from '@/components/RecentCheckins';
 import { InChip, RegChip, WalkChip } from '@/components/ui';
 import type { Delegate } from '@/lib/types';
 
@@ -70,7 +71,8 @@ export default function Scan() {
           ))}
           {q && !found.length && <p className="small">No delegate matches “{q}”.</p>}
         </div>
-        <PeriPageCard />
+        <RecentCheckins onOpen={(id) => setOpen(delegates.find((x) => x.id === id) || null)} />
+        <div style={{ marginTop: 22 }}><PeriPageCard /></div>
         <ScanLinkCard />
       </div>
       <DelegateDetail d={open ? delegates.find((x) => x.id === open.id) || open : null} onClose={() => setOpen(null)} />
