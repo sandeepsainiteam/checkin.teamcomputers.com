@@ -1,6 +1,6 @@
 'use client';
 import { PeriPageCard } from '@/components/PeriPage';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useData } from '@/components/Data';
 import { CameraScanner, UsbScanner } from '@/components/Scanner';
@@ -20,6 +20,14 @@ export default function Scan() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Delegate | null>(null);
   const [walk, setWalk] = useState(false);
+  const handled = useRef('');
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get('code');
+    if (!code || !event || handled.current === code) return;
+    handled.current = code; setMode('usb');
+    checkIn(code, 'usb').then((r) => { if (r) setRes(r); });
+    history.replaceState(null, '', '/scan');
+  }, [event?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const approved = delegates.filter((d) => d.status === 'approved');
   const inside = approved.filter((d) => d.checked_in_at).length;

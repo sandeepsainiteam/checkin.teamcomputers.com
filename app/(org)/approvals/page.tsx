@@ -7,6 +7,7 @@ import { WaQueue } from '@/components/WaQueue';
 import { EventTabs } from '@/components/EventTabs';
 import { RegistrationSheets } from '@/components/RegistrationSheets';
 import { levelOf } from '@/lib/level';
+import { factsLine } from '@/lib/companies';
 import { dayClock, nameOf } from '@/lib/format';
 
 export default function Approvals() {
@@ -40,6 +41,7 @@ export default function Approvals() {
               <span className="ap-l">{d.designation || '—'} <span className={`lv lv-${levelOf(d).replace(' ', '')}`}>{levelOf(d)}</span></span>
               <b className="ap-l">{d.company || '—'}</b>
               <div className="small">{[d.email, d.phone].filter(Boolean).join(' · ')} · registered {dayClock(d.registered_at, event.tz)}</div>
+              <div className="small">{d.extra?.sheet ? `From ${d.extra.sheet} · ` : ''}{factsLine(d.company)}</div>
               {!d.email && <div className="warn-line">No email, so no confirmation will be sent</div>}
               {rejectId === d.id ? <div style={{ marginTop: 12 }}><RejectForm d={d} onDone={() => setRejectId(null)} /></div> : (
                 <div className="row" style={{ marginTop: 12 }}>
