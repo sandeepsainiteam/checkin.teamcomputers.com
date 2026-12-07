@@ -246,3 +246,8 @@ dialog .dh h2{margin:0}dialog .db{padding:16px 18px}
 .mc-card{margin-bottom:18px;border-left:5px solid #ffe01b}.mc-steps{padding-left:18px;margin:10px 0 12px}.mc-steps li{margin-bottom:4px}
 
 .ap-l{display:block;font-size:17px;line-height:1.4}.ap-s{display:block;font-size:15px;line-height:1.4}
+.ci-col{max-width:640px;margin:0 auto}
+.walkin-cta{display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 0;padding:16px 20px;border:0;border-radius:18px;background:linear-gradient(120deg,#14aab8,#5cbf7a 60%,#a9cb3c);color:#fff;text-align:left;cursor:pointer;box-shadow:0 10px 24px rgba(20,170,184,.28);min-height:72px;white-space:normal;box-sizing:border-box}
+.walkin-cta:focus-visible{outline:3px solid #0f7f86;outline-offset:3px}
+.walkin-cta .wi-plus{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.25);font-size:28px;font-weight:700;line-height:1}
+.walkin-cta>span:last-child{min-width:0;flex:1}.walkin-cta b{display:block;font-size:18px;white-space:normal}.walkin-cta small{display:block;font-size:14px;font-weight:400;opacity:.95;margin-top:2px;white-space:normal;line-height:1.35}

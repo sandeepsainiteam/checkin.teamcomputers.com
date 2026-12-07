@@ -16,6 +16,7 @@ export default function EventSetup() {
   const [isNew, setIsNew] = useState(false);
   const blank: Partial<EventRow> = { name: '', event_date: '', start_time: '10:00', end_time: '17:00', tz: 'Asia/Kolkata', venue: '', fields: { designation: true } };
   const [f, setF] = useState<Partial<EventRow>>(blank);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     const n = new URLSearchParams(location.search).has('new') || !event;
     setIsNew(n);
@@ -25,14 +26,21 @@ export default function EventSetup() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try { await save(); } finally { setBusy(false); }
+  };
+
+  const save = async () => {
     const sb = supabaseBrowser();
     // Every event runs on India Standard Time; registration fields keep their defaults.
     const row = { name: f.name, event_date: f.event_date, start_time: f.start_time, end_time: f.end_time, tz: 'Asia/Kolkata', venue: f.venue };
     if (isNew) {
       const { data, error } = await sb.from('events').insert({ ...row, tpl: DEFAULT_TPL, rem: DEFAULT_REM }).select('id').single();
       if (error) return toast(error.message);
+      toast('Event created');
       await sb.from('desks').insert([{ event_id: data.id, name: 'Main printer' }]);
-      await reload(); setEventId(data.id); toast('Event created'); router.push('/invite');
+      await reload(); setEventId(data.id); router.push('/invite');
     } else {
       const { error } = await sb.from('events').update(row).eq('id', event!.id);
       toast(error ? error.message : 'Event saved'); reload();
@@ -56,7 +64,7 @@ export default function EventSetup() {
           <label className="f"><span>Ends</span><input type="time" required value={f.end_time || ''} onChange={(e) => set({ end_time: e.target.value })} /></label>
         </div>
         <div className="row" style={{ marginTop: 18 }}>
-          <button>{isNew ? 'Create event' : 'Save event'}</button>
+          <button disabled={busy}>{busy ? (isNew ? 'Creating…' : 'Saving…') : isNew ? 'Create event' : 'Save event'}</button>
           {isNew && event && <button type="button" className="ghost" onClick={() => { setIsNew(false); router.replace('/event'); }}>Cancel</button>}
         </div>
       </form>

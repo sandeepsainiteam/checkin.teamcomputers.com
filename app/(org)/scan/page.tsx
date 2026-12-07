@@ -8,11 +8,11 @@ import { ResultCard, useCheckIn, type ScanOutcome } from '@/components/checkin';
 import { DelegateDetail } from '@/components/DelegateDetail';
 import { WalkInDialog } from '@/components/WalkIn';
 import { ScanLinkCard } from '@/components/ScanLinkCard';
-import { Badge, InChip, JobChip, RegChip, WalkChip } from '@/components/ui';
+import { InChip, RegChip, WalkChip } from '@/components/ui';
 import type { Delegate } from '@/lib/types';
 
 export default function Scan() {
-  const { me, event, delegates, desks, deskId, jobs } = useData();
+  const { me, event, delegates, desks } = useData();
   const { checkIn, queueBadge } = useCheckIn();
   const [mode, setMode] = useState<'camera' | 'usb'>(() => (typeof window !== 'undefined' && matchMedia('(pointer:coarse)').matches ? 'camera' : 'usb'));
   const [res, setRes] = useState<ScanOutcome | null>(null);
@@ -20,14 +20,12 @@ export default function Scan() {
   const [open, setOpen] = useState<Delegate | null>(null);
   const [walk, setWalk] = useState(false);
 
-  const desk = desks.find((d) => d.id === deskId);
   const approved = delegates.filter((d) => d.status === 'approved');
   const inside = approved.filter((d) => d.checked_in_at).length;
   const found = useMemo(() => {
     const s = q.trim().toLowerCase();
     return s ? delegates.filter((d) => `${d.name} ${d.company}`.toLowerCase().includes(s)).slice(0, 8) : [];
   }, [q, delegates]);
-  const lastJob = res?.delegate ? jobs.find((j) => j.delegate_id === res.delegate!.id) : jobs.find((j) => j.desk_id === deskId);
 
   if (!event) return <section className="band"><h1>Check-in</h1><p className="card">There's no event yet. Create one first: <Link href="/event?new">New event</Link>.</p></section>;
   if (!me?.can_checkin) return <section className="band"><p className="card">Check-in is limited to the event-day organizers.</p></section>;
@@ -41,54 +39,39 @@ export default function Scan() {
       </div>
       {!desks.length && <p className="card">Set up a badge printer in <Link href="/desks">Badges & Printers</Link> first.</p>}
 
-      <div className="grid2">
-        <div>
-          <div className="seg" role="tablist">
-            <button className={mode === 'camera' ? 'on' : ''} onClick={() => setMode('camera')}>Phone camera</button>
-            <button className={mode === 'usb' ? 'on' : ''} onClick={() => setMode('usb')}>USB scanner</button>
-          </div>
-          <div style={{ marginTop: 12 }}>
-            {mode === 'camera'
-              ? <CameraScanner onCode={(c) => scan(c, 'camera')} />
-              : <div className="card"><p style={{ marginTop: 0 }}>Scan the QR with the USB scanner — it types the code and presses Enter.</p><UsbScanner onCode={(c) => scan(c, 'usb')} />
-                  </div>}
-          </div>
-          <PeriPageCard />
-          <div className="sticky-result"><ResultCard r={res} onReprint={(d) => queueBadge(d, 'reprint')} /></div>
-
-          <h2 style={{ marginTop: 22 }}>Look up a delegate</h2>
-          <input placeholder="Name or company" value={q} onChange={(e) => setQ(e.target.value)} />
-          <div style={{ marginTop: 8 }}>
-            {found.map((d) => (
-              <div key={d.id} className="card row between" style={{ padding: 12, marginBottom: 8 }}>
-                <div onClick={() => setOpen(d)} style={{ cursor: 'pointer' }}><div className="dl-co">{d.company}</div><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.designation}</div><div><RegChip d={d} /><InChip d={d} tz={event.tz} /></div></div>
-                {d.status === 'approved' && !d.checked_in_at && d.qr
-                  ? <button onClick={() => scan(d.qr!, 'lookup')}>Check in</button>
-                  : <button className="ghost sm" onClick={() => setOpen(d)}>Details</button>}
-              </div>
-            ))}
-            {q && !found.length && <p className="small">No delegate matches “{q}”.</p>}
-          </div>
-          <button className="ghost" style={{ marginTop: 10 }} onClick={() => setWalk(true)}>+ Walk-in registration</button>
-          <ScanLinkCard />
+      <div className="ci-col">
+        <div className="seg" role="tablist">
+          <button className={mode === 'camera' ? 'on' : ''} onClick={() => setMode('camera')}>Phone camera</button>
+          <button className={mode === 'usb' ? 'on' : ''} onClick={() => setMode('usb')}>USB scanner</button>
         </div>
+        <div style={{ marginTop: 12 }}>
+          {mode === 'camera'
+            ? <CameraScanner onCode={(c) => scan(c, 'camera')} />
+            : <div className="card"><p style={{ marginTop: 0 }}>Scan the QR with the USB scanner — it types the code and presses Enter.</p><UsbScanner onCode={(c) => scan(c, 'usb')} />
+                </div>}
+        </div>
+        <div className="sticky-result"><ResultCard r={res} onReprint={(d) => queueBadge(d, 'reprint')} /></div>
 
-        <div>
-          <h2>Badge printer</h2>
-          <div className="printer">
-            <div className="small" style={{ justifySelf: 'start', color: '#cfd6dd' }}>
-              <span className={`dot ${desk?.printer_kind === 'none' ? 'off' : ''}`} />{desk ? (desk.printer_name || desk.name) : 'No printer set up'}
+        <button type="button" className="walkin-cta" onClick={() => setWalk(true)}>
+          <span className="wi-plus" aria-hidden="true">+</span>
+          <span><b>Walk-in registration</b><small>Register and check in someone without a pass</small></span>
+        </button>
+
+        <h2 style={{ marginTop: 22 }}>Look up a delegate</h2>
+        <input placeholder="Name or company" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div style={{ marginTop: 8 }}>
+          {found.map((d) => (
+            <div key={d.id} className="card row between" style={{ padding: 12, marginBottom: 8 }}>
+              <div onClick={() => setOpen(d)} style={{ cursor: 'pointer' }}><div className="dl-co">{d.company}</div><b>{d.name}</b> <WalkChip d={d} /><div className="small">{d.designation}</div><div><RegChip d={d} /><InChip d={d} tz={event.tz} /></div></div>
+              {d.status === 'approved' && !d.checked_in_at && d.qr
+                ? <button onClick={() => scan(d.qr!, 'lookup')}>Check in</button>
+                : <button className="ghost sm" onClick={() => setOpen(d)}>Details</button>}
             </div>
-            <div className="slot" />
-            {lastJob ? <>
-              {lastJob.status === 'failed'
-                ? <div style={{ textAlign: 'center', padding: '24px 0' }}><b style={{ color: '#ff7a66' }}>Print failed</b><div className="small" style={{ color: '#cfd6dd' }}>{lastJob.error} — {lastJob.name}</div>
-                    {res?.delegate && <button style={{ marginTop: 10 }} onClick={() => queueBadge(res.delegate!, 'retry')}>Retry print</button>}</div>
-                : <Badge name={lastJob.name} company={lastJob.company} />}
-              <JobChip j={lastJob} />
-            </> : <div className="small" style={{ color: '#aab3bc', padding: '36px 0' }}>Badges appear here as they print.</div>}
-          </div>
+          ))}
+          {q && !found.length && <p className="small">No delegate matches “{q}”.</p>}
         </div>
+        <PeriPageCard />
+        <ScanLinkCard />
       </div>
       <DelegateDetail d={open ? delegates.find((x) => x.id === open.id) || open : null} onClose={() => setOpen(null)} />
       <WalkInDialog open={walk} onClose={() => setWalk(false)} />
