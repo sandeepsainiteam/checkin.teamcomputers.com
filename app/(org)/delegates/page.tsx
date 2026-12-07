@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useData } from '@/components/Data';
 import { DelegateDetail } from '@/components/DelegateDetail';
 import { WalkInDialog } from '@/components/WalkIn';
@@ -14,6 +14,11 @@ export default function Delegates() {
   const [lvl, setLvl] = useState<string>('All');
   const [openId, setOpenId] = useState<string | null>(null);
   const [walk, setWalk] = useState(false);
+  useEffect(() => {
+    const p = new URLSearchParams(location.search);
+    if (p.get('reg')) setReg(p.get('reg')!);
+    if (p.get('chk')) setChk(p.get('chk')!);
+  }, []);
 
   const base = useMemo(() => {
     const s = q.trim().toLowerCase();

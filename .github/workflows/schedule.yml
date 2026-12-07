@@ -1,0 +1,24 @@
+# Vercel's Hobby plan only allows daily cron jobs, so GitHub calls the app's scheduled jobs instead:
+# reminders every 15 minutes, Google Form / Sheet sync every 5 minutes (GitHub's shortest interval).
+# Needs the repository secret CRON_SECRET (same value as CRON_SECRET in Vercel).
+name: Scheduled jobs
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Call the app
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP: https://delegate-boarding.vercel.app
+          WHICH: ${{ github.event.schedule }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET secret is not set; skipping."; exit 0; fi
+          call() { curl -sS -m 300 -o /dev/null -w "$1 -> %{http_code}\n" -H "Authorization: Bearer $CRON_SECRET" "$APP/api/cron/$1"; }
+          if [ "$WHICH" != "*/5 * * * *" ]; then call reminders; fi
+          if [ "$WHICH" != "*/15 * * * *" ]; then call sheets; fi

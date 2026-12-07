@@ -13,7 +13,7 @@ Event check-in app for Team Computers. It's an installable app (PWA) for organiz
 | Account | Why | Notes |
 | --- | --- | --- |
 | Supabase | Database, sign-in, live dashboard | Create a project in the **Mumbai (ap-south-1)** region |
-| Vercel | Hosts the app, runs scheduled reminders | Use the **Pro** plan to send reminders every 15 minutes (Hobby runs crons once a day) |
+| Vercel | Hosts the app, runs scheduled reminders | Hobby is enough: Vercel runs the jobs daily and the GitHub workflow `Scheduled jobs` calls them every 5–15 minutes (add the repository secret `CRON_SECRET`, same value as in Vercel) |
 | GitHub | Holds this code | A private repo |
 | Google Workspace mailbox | Invitation, confirmation and reminder emails | e.g. events@teamcomputers.com with an app password (section 5a). Mailchimp Transactional also works. |
 | Meta WhatsApp Business (Cloud API), optional | Fully automatic WhatsApp | Without it, organizers send each WhatsApp from their own phone with one tap (section 5b) |
@@ -158,7 +158,7 @@ Times are in the event's time zone. The app rewrites both tabs on every sync, so
 1. Create a Google Sheet. Click **Share** and add the service account email as an **Editor**. The app shows this email.
 2. In the app, open **Event setup → Google Sheet**, paste the sheet link and tap **Link sheet**. The tabs appear within seconds.
 
-**How fast it updates:** normally within a few seconds of any change. During a check-in rush, updates are batched and the sheet catches up within about a minute; the `/api/cron/sheets` job runs every minute and needs Vercel Pro. **Sync now** forces an immediate update. If a sync fails (for example, the sheet isn't shared), the reason shows on the Event setup screen and the app retries every minute.
+**How fast it updates:** normally within a few seconds of any change. During a check-in rush, updates are batched and the sheet catches up within about a minute; the `/api/cron/sheets` job runs every 5 minutes from the GitHub workflow `Scheduled jobs`. **Sync now** forces an immediate update. If a sync fails (for example, the sheet isn't shared), the reason shows on the Event setup screen and the app retries every 5 minutes.
 
 ## 9. Registrations from a Google Form (one per event)
 

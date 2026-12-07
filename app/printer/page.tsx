@@ -25,40 +25,83 @@ function readJob(): Job | null {
   } catch { return null; }
 }
 
+const CH = 'pp-station';
+const doneKey = (t: string) => `pp-done-${t}`;
+const wasDone = (t: string) => { try { return !!localStorage.getItem(doneKey(t)); } catch { return false; } };
+const markDone = (t: string) => { try { localStorage.setItem(doneKey(t), String(Date.now())); } catch { /* private mode */ } };
+
+/** Asks an already-connected printer tab to print the job. Resolves true when that tab took it. */
+function handOff(job: Job): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof BroadcastChannel === 'undefined') return resolve(false);
+    const bc = new BroadcastChannel(CH);
+    const timer = setTimeout(() => { bc.close(); resolve(false); }, 700);
+    bc.onmessage = (e) => {
+      if (e.data?.type === 'taken' && e.data.t === job.t) { clearTimeout(timer); bc.close(); resolve(true); }
+    };
+    bc.postMessage({ type: 'job', job });
+  });
+}
+
 export default function PrinterPage() {
   const [name, setName] = useState('Rajesh Kumar');
   const [company, setCompany] = useState('Team Computers');
   const [relay, setRelay] = useState('');
-  const done = useRef(new Set<string>());
+  const pending = useRef<Job | null>(null);
+  const busy = useRef(new Set<string>());
+
+  const printJob = async (job: Job) => {
+    if (busy.current.has(job.t) || wasDone(job.t)) { setRelay(`Already printed: ${job.n}`); return; }
+    busy.current.add(job.t);
+    try {
+      setName(job.n); setCompany(job.c);
+      setRelay(`Printing ${job.n}…`);
+      await pp.printBadge(job.n, job.c);
+      markDone(job.t); pending.current = null;
+      setRelay(`Printed ${job.n} · ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`);
+    } catch (e) {
+      setRelay(`Not printed: ${(e as Error).message}. Check the printer is on, then click Print badge.`);
+    } finally { busy.current.delete(job.t); }
+  };
 
   useEffect(() => {
+    window.name = 'peripage-printer';
+    // This tab acts as the printer station while it holds the printer: other printer tabs hand jobs to it.
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CH) : null;
+    if (bc) bc.onmessage = (e) => {
+      const job = e.data?.type === 'job' ? (e.data.job as Job) : null;
+      if (!job || !pp.isConnected()) return;
+      bc.postMessage({ type: 'taken', t: job.t });
+      printJob(job);
+    };
+    // A job waiting for the printer prints as soon as it is connected.
+    const off = pp.onStatus((s) => { if (s === 'ready' && pending.current) printJob(pending.current); });
+
     const run = async () => {
       const job = readJob();
-      if (!job) return;
+      if (!job) { if (!pp.isConnected()) pp.reconnect(); return; }
       setName(job.n); setCompany(job.c);
-      const key = `pp-done-${job.t}`;
-      if (done.current.has(job.t) || sessionStorage.getItem(key)) { setRelay(`Already printed: ${job.n}`); return; }
-      done.current.add(job.t);
-      if (!pp.isConnected() && !(await pp.reconnect())) {
-        done.current.delete(job.t);
-        setRelay(`Badge for ${job.n} is ready. Click Connect PeriPage, then Print badge.`);
-        return;
+      if (wasDone(job.t)) { setRelay(`Already printed: ${job.n}`); return; }
+      if (!pp.isConnected()) {
+        setRelay(`Sending ${job.n} to the printer…`);
+        if (await handOff(job)) {
+          setRelay(`Sent to the printer tab: ${job.n}. You can close this tab.`);
+          setTimeout(() => { try { window.close(); } catch { /* not closable */ } }, 1200);
+          return;
+        }
+        if (!(await pp.reconnect())) {
+          pending.current = job;
+          setRelay(`Badge for ${job.n} is waiting. Click Connect PeriPage and it prints straight away.`);
+          return;
+        }
       }
-      try {
-        setRelay(`Printing ${job.n}…`);
-        await pp.printBadge(job.n, job.c);
-        sessionStorage.setItem(key, '1');
-        setRelay(`Printed ${job.n} · ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`);
-      } catch (e) {
-        done.current.delete(job.t);
-        setRelay(`Not printed: ${(e as Error).message}. Check the printer is on, then click Print badge.`);
-      }
+      printJob(job);
     };
     run();
     window.addEventListener('hashchange', run);
-    return () => window.removeEventListener('hashchange', run);
+    return () => { window.removeEventListener('hashchange', run); bc?.close(); off(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
   return (
     <main className="band" style={{ maxWidth: 560, margin: '0 auto', padding: '16px 16px 40px' }}>
       <Logo height={34} />

@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
+// Every page needs live data and the Supabase keys, so render on request rather than at build time.
+// This also lets test (preview) builds succeed without the production-only keys.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Delegate Boarding',
   description: 'Event check-in for Team Computers',
