@@ -5,6 +5,7 @@ import { dayClock, nameOf, registerLink, passLink } from '@/lib/format';
 import { REJECT_REASONS, STATUS_LABEL, type Delegate, type MessageRow, type RejectReason } from '@/lib/types';
 import { useData } from './Data';
 import { LEVELS, autoLevel } from '@/lib/level';
+import { companyFacts, inr } from '@/lib/companies';
 import { useCheckIn } from './checkin';
 import { WaSendButton } from './WaQueue';
 import { PeriPagePrintButton } from './PeriPage';
@@ -15,8 +16,11 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
   const { checkIn, queueBadge } = useCheckIn();
   const [msgs, setMsgs] = useState<MessageRow[]>([]);
   const [rejecting, setRejecting] = useState(false);
+  const [resendTo, setResendTo] = useState('');
+  const [sending, setSending] = useState(false);
   useEffect(() => {
     setRejecting(false);
+    setResendTo(d?.email || '');
     if (!d) return;
     supabaseBrowser().from('messages').select('*').eq('delegate_id', d.id).order('created_at', { ascending: false }).then(({ data }) => setMsgs((data || []) as MessageRow[]));
   }, [d]);
@@ -33,6 +37,11 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
       <dl className="kv">
         <dt>Company</dt><dd>{d.company || '—'}</dd>
         <dt>Designation</dt><dd>{d.designation || '—'}</dd>
+        {(() => { const f = companyFacts(d.company); return <>
+          <dt>India revenue</dt><dd>{f?.revenueCr != null ? `₹${inr(f.revenueCr)} Cr` : <span className="small">Not looked up yet</span>}</dd>
+          <dt>India employees</dt><dd>{f?.employees != null ? inr(f.employees) : <span className="small">Not looked up yet</span>}</dd>
+          <dt>Industry</dt><dd>{f?.industry || <span className="small">Not looked up yet</span>}</dd>
+        </>; })()}
         <dt>Level</dt><dd>
           <select value={d.level_override || ''} style={{ minHeight: 36, padding: '4px 8px', width: 'auto' }}
             onChange={async (e) => {
@@ -46,6 +55,11 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
         </dd>
         <dt>Email</dt><dd>{d.email || '—'}</dd>
         <dt>Mobile</dt><dd>{d.phone || '—'}</dd>
+        {d.extra?.sheet && <><dt>Source sheet</dt><dd>{d.extra.sheet}</dd></>}
+        {d.extra?.city && <><dt>City</dt><dd>{d.extra.city}</dd></>}
+        {d.extra?.type && <><dt>Type</dt><dd>{d.extra.type}</dd></>}
+        {d.extra?.linkedin && <><dt>LinkedIn</dt><dd><a href={/^https?:/.test(d.extra.linkedin) ? d.extra.linkedin : `https://${d.extra.linkedin}`} target="_blank" rel="noopener">Profile</a></dd></>}
+        {d.extra?.remarks && <><dt>Remarks</dt><dd>{d.extra.remarks}</dd></>}
         {d.decided_by && <><dt>Decision</dt><dd>{STATUS_LABEL[d.status]} by {nameOf(d.decided_by)}<div className="small">{dayClock(d.decided_at, tz)} · {d.decided_by}</div></dd></>}
         {d.reason && <><dt>Reason</dt><dd>{d.reason}{d.reason_note ? ` — ${d.reason_note}` : ''}</dd></>}
         {d.checked_in_at && <><dt>Checked in</dt><dd>{dayClock(d.checked_in_at, tz)} · {d.check_in_method}{d.checked_in_by && <div className="small">by {nameOf(d.checked_in_by)}</div>}</dd></>}
@@ -69,6 +83,18 @@ export function DelegateDetail({ d, onClose }: { d: Delegate | null; onClose: ()
       </div>
 
       {rejecting && <RejectForm d={d} onDone={onClose} />}
+
+      {d.status === 'approved' && d.qr && (
+        <form className="card" style={{ marginBottom: 16 }} onSubmit={async (e) => {
+          e.preventDefault(); setSending(true);
+          try { const r = await api<{ to: string }>('/api/resend', { id: d.id, email: resendTo }); toast(`QR pass sent again to ${r.to}`); }
+          catch (err) { toast((err as Error).message); } finally { setSending(false); }
+        }}>
+          <h3 style={{ marginTop: 0 }}>Send QR pass again</h3>
+          <label className="f"><span>Email</span><input type="email" required value={resendTo} onChange={(e) => setResendTo(e.target.value)} /></label>
+          <button disabled={sending}>{sending ? 'Sending…' : 'Send QR pass'}</button>
+        </form>
+      )}
 
       <h3>Messages</h3>
       <ul className="log">

@@ -354,3 +354,4 @@ button.dstat:hover{transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(
 #ciNote{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:12px 12px 12px 16px;border-radius:16px;background:#0f5f63;color:#fff;box-shadow:0 14px 34px rgba(10,50,60,.35)}
 #ciNote .cin-t{flex:1;min-width:0;display:flex;flex-direction:column}#ciNote .cin-t span{font-size:13px;opacity:.85;overflow-wrap:anywhere}#ciNote button{flex:none}#ciNote .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);min-width:44px}
 @media(min-width:761px){#ciNote{bottom:24px}}
+.arr .pill.feed-in{border-color:#99e6dc;color:#0f766e}.arr .pill.feed-approved{border-color:#bcd0ff;color:#1d4ed8}.arr .pill.feed-rejected{border-color:#fecaca;color:#b42318}

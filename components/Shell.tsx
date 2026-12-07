@@ -7,6 +7,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { BrowserPrinter } from './checkin';
 import { AppIcon, Logo, type IconName } from './Brand';
 import { CheckinBanner } from './CheckinBanner';
+import { GlobalScan } from './GlobalScan';
 
 const MENU: { href: string; label: string; icon: IconName }[] = [
   { href: '/', label: 'Home', icon: 'calendar' },
@@ -97,6 +98,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main className="main">
         {loading ? <div className="empty">Loading…</div> : children}
         <CheckinBanner />
+        <GlobalScan />
         <footer className="foot">© {new Date().getFullYear()} Team Computers Pvt. Ltd. &nbsp;|&nbsp; All rights reserved.</footer>
       </main>
 

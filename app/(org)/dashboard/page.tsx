@@ -68,10 +68,14 @@ export default function Dashboard() {
   const last = bins.reduce((p, v, i) => (v ? i : p), -1);
   const slotTime = (i: number) => clock(new Date(lo + i * SLOT).toISOString(), event.tz);
 
-  const feed = [...ci].sort((x, y) => y.checked_in_at!.localeCompare(x.checked_in_at!)).slice(0, 8);
+  type Item = { d: (typeof all)[number]; kind: 'in' | 'approved' | 'rejected'; at: string; key: string };
+  const feed: Item[] = [
+    ...ci.map((d) => ({ d, kind: 'in' as const, at: d.checked_in_at!, key: `in-${d.id}` })),
+    ...a.filter((d) => d.decided_at && d.source !== 'walkin' && (d.status === 'approved' || d.status === 'rejected')).map((d) => ({ d, kind: d.status as 'approved' | 'rejected', at: d.decided_at!, key: `dec-${d.id}` })),
+  ].sort((x, y) => y.at.localeCompare(x.at)).slice(0, 10);
   const first = seen.current === null;
-  const fresh = new Set(first ? [] : feed.filter((d) => !seen.current!.has(d.id)).map((d) => d.id));
-  seen.current = new Set([...(seen.current || []), ...feed.map((d) => d.id)]);
+  const fresh = new Set(first ? [] : feed.filter((x) => !seen.current!.has(x.key)).map((x) => x.key));
+  seen.current = new Set([...(seen.current || []), ...feed.map((x) => x.key)]);
 
   const cnt = (k: string) => all.filter((d) => d.status === k).length;
   const go = (q: string) => router.push(`/delegates?${q}`);
@@ -138,15 +142,15 @@ export default function Dashboard() {
           </div>
         </div>
         <div className="dcard">
-          <h2>Latest arrivals</h2>
+          <h2>Latest activity</h2>
           <ul className="arr">
-            {feed.length ? feed.map((d) => (
-              <li key={d.id} className={fresh.has(d.id) ? 'new' : ''} data-act="open" title="View details" onClick={() => setOpen(d.id)}>
+            {feed.length ? feed.map(({ d, kind, at, key }) => (
+              <li key={key} className={fresh.has(key) ? 'new' : ''} data-act="open" title="View details" onClick={() => setOpen(d.id)}>
                 <span className="av" style={{ ['--h' as string]: hue(d.name) }}>{initials(d.name)}</span>
-                <div className="arr-m"><b>{d.name}</b><div><span className="pill">{d.company || '—'}</span>{d.source === 'walkin' && <span className="pill pw">Walk-in</span>}</div></div>
-                <div className="arr-r"><time>{clock(d.checked_in_at, event.tz)}</time><em>{levelOf(d)}</em></div>
+                <div className="arr-m"><b>{d.name}</b><div><span className="pill">{d.company || '—'}</span>{d.source === 'walkin' && <span className="pill pw">Walk-in</span>}<span className={`pill feed-${kind}`}>{kind === 'in' ? 'Checked in' : kind === 'approved' ? 'Approved' : 'Rejected'}</span></div></div>
+                <div className="arr-r"><time>{clock(at, event.tz)}</time><em>{levelOf(d)}</em></div>
               </li>
-            )) : <li className="small">No one has checked in yet. Arrivals appear here live.</li>}
+            )) : <li className="small">Nothing yet. Check-ins and decisions appear here live.</li>}
           </ul>
         </div>
       </div>
