@@ -13,6 +13,12 @@ type Tile = { label: string; icon: IconName; href?: string; action?: 'walkin'; b
 type Counts = Record<string, { approved: number; inside: number; pending: number; total: number }>;
 const PHASES = [['running', 'Running'], ['upcoming', 'Upcoming'], ['completed', 'Completed']] as const;
 
+const t12 = (t?: string | null) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+const daysTo = (d: string) => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return Math.round((new Date(`${d}T00:00:00Z`).getTime() - new Date(`${today}T00:00:00Z`).getTime()) / 864e5);
+};
+
 export default function Home() {
   const { me, events, event, setEventId, delegates } = useData();
   const router = useRouter();
@@ -55,13 +61,29 @@ export default function Home() {
     { label: 'New Event', icon: 'calendar', href: '/event?new=1' },
   ];
   const first = (me?.name || '').split(' ')[0];
+  const focus = grouped.running.find((e) => e.id === event?.id) || grouped.running[0] || grouped.upcoming[0] || event;
   const list = grouped[tab];
 
   return (
     <section className="band home">
-      <div className="hello">
-        <h1>{first ? `Hello, ${first}` : 'Welcome'}</h1>
-      </div>
+      {focus ? (
+        <div className="bpass">
+          <div className="bp-main">
+            <div className="bp-hello">{first ? `Hello, ${first}` : 'Welcome'}</div>
+            <div className="bp-state">{eventPhase(focus) === 'running' ? <span className="bp-live"><i />Live now</span> : eventPhase(focus) === 'upcoming' ? (daysTo(focus.event_date) === 1 ? 'Tomorrow' : `In ${daysTo(focus.event_date)} days`) : 'Ended'}</div>
+            <div className="bp-name">{focus.name}</div>
+            <dl className="bp-fields">
+              <div><dt>Date</dt><dd>{new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${focus.event_date}T00:00:00Z`))}</dd></div>
+              <div><dt>Time</dt><dd>{t12(focus.start_time)} – {t12(focus.end_time)}</dd></div>
+              <div><dt>City</dt><dd>{focus.venue || 'To be set'}</dd></div>
+            </dl>
+            <div className="bp-actions">
+              <Link className="btn bp-go" href="/dashboard" onClick={() => setEventId(focus.id)}>Live dashboard</Link>
+              <Link className="btn bp-ghost" href="/scan" onClick={() => setEventId(focus.id)}>Scan a pass</Link>
+            </div>
+          </div>
+        </div>
+      ) : <div className="hello"><h1>{first ? `Hello, ${first}` : 'Welcome'}</h1></div>}
 
       <h2 className="sec">Quick Access</h2>
       <p className="sec-sub">Everything for your events in one place.</p>
